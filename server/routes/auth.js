@@ -1,6 +1,6 @@
 const express = require('express');
-const User = require('../models/User');
 const { generateToken, authMiddleware } = require('../middleware/authMiddleware');
+const User = require('../models/User');
 const router = express.Router();
 
 // POST /api/auth/register
@@ -94,8 +94,8 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Find user by email
-    const user = await User.findOne({ email: email.toLowerCase() });
+    // Find user by email - FIXED: include password for comparison
+    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
     
     if (!user) {
       return res.status(400).json({
@@ -146,10 +146,19 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/profile - PROTECTED ROUTE
 router.get('/profile', authMiddleware, async (req, res) => {
   try {
+    // FIXED: Return consistent response format
     res.json({
       success: true,
-      message: 'Protected route accessed successfully',
-      user: req.user
+      message: 'Profile retrieved successfully',
+      data: {
+        user: {
+          id: req.user._id,
+          name: req.user.name,
+          email: req.user.email,
+          role: req.user.role,
+          anonymousName: req.user.anonymousName
+        }
+      }
     });
   } catch (error) {
     res.status(500).json({
