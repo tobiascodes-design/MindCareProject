@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const { JWT_SECRET } = require('../config/dotenv.config'); // UPDATED: Using config
+const { JWT_SECRET } = require('../config/dotenv.config'); 
 
 const auth = async (req, res, next) => {
     try {
