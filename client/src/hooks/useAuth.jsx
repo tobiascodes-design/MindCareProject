@@ -1,84 +1,91 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../integrations/supabase/client';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
-  const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
+  const API_BASE = 'http://localhost:5000/api'; // your backend base URL
+
+  // Check localStorage for token on load
   useEffect(() => {
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
+    const storedUser = JSON.parse(localStorage.getItem('user'));
+    const storedToken = localStorage.getItem('token');
 
-    // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    if (storedUser && storedToken) {
+      setUser(storedUser);
+      axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
+    }
 
-    return () => subscription.unsubscribe();
+    setLoading(false);
   }, []);
 
-  const signUp = async (email, password) => {
+  // Register
+  const signUp = async (name, email, password, role, anonymousName) => {
     try {
-      const { error } = await supabase.auth.signUp({
+      const res = await axios.post(`${API_BASE}/auth/register`, {
+        name,
         email,
         password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/`
-        }
+        role,
+        anonymousName
       });
-      
-      if (error) throw error;
-      
-      toast.success('Account created! You can now log in.');
-      navigate('/login');
+
+      const { user, token } = res.data.data;
+
+      // Save to localStorage
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', token);
+
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+      setUser(user);
+      toast.success('Account created! Welcome.');
+      navigate('/community');
     } catch (error) {
-      toast.error(error.message || 'Failed to sign up');
+      toast.error(error.response?.data?.message || 'Failed to sign up');
     }
   };
 
+  // Login
   const signIn = async (email, password) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const res = await axios.post(`${API_BASE}/auth/login`, {
         email,
         password
       });
-      
-      if (error) throw error;
-      
+
+      const { user, token } = res.data.data;
+
+      // Save to localStorage
+      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('token', token);
+
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+      setUser(user);
       toast.success('Welcome back!');
       navigate('/community');
     } catch (error) {
-      toast.error(error.message || 'Failed to sign in');
+      toast.error(error.response?.data?.message || 'Failed to sign in');
     }
   };
 
-  const signOut = async () => {
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      
-      toast.success('Signed out successfully');
-      navigate('/');
-    } catch (error) {
-      toast.error(error.message || 'Failed to sign out');
-    }
+  // Logout
+  const signOut = () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    delete axios.defaults.headers.common['Authorization'];
+    setUser(null);
+    toast.success('Signed out successfully');
+    navigate('/');
   };
 
   return {
     user,
-    session,
     loading,
     signUp,
     signIn,

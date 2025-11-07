@@ -5,18 +5,17 @@ const Post = require('../models/Post');
 // @access  Public
 const getPosts = async (req, res) => {
   try {
-    const posts = await Post.find().populate('user', 'username').sort({ createdAt: -1 });
-    
+    const posts = await Post.find()
+      .populate('userId', 'anonymousName avatar')
+      .sort({ createdAt: -1 });
+
     res.json({
       success: true,
       count: posts.length,
       data: posts
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.status(400).json({ success: false, message: error.message });
   }
 };
 
@@ -25,24 +24,14 @@ const getPosts = async (req, res) => {
 // @access  Public
 const getPost = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id).populate('user', 'username');
-    
-    if (!post) {
-      return res.status(404).json({
-        success: false,
-        message: 'Post not found'
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: post
-    });
+    const post = await Post.findById(req.params.id)
+      .populate('userId', 'anonymousName avatar');
+
+    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+
+    res.json({ success: true, data: post });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.status(400).json({ success: false, message: error.message });
   }
 };
 
@@ -51,26 +40,23 @@ const getPost = async (req, res) => {
 // @access  Private
 const createPost = async (req, res) => {
   try {
-    const { title, content } = req.body;
-    
+    const { content, author } = req.body;
+
     const post = await Post.create({
-      title,
       content,
-      user: req.user.id
+      author: author || 'Anonymous',
+      userId: req.user.id
     });
-    
-    await post.populate('user', 'username');
-    
+
+    await post.populate('userId', 'anonymousName avatar');
+
     res.status(201).json({
       success: true,
       data: post,
       message: 'Post created successfully'
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.status(400).json({ success: false, message: error.message });
   }
 };
 
@@ -80,38 +66,18 @@ const createPost = async (req, res) => {
 const updatePost = async (req, res) => {
   try {
     let post = await Post.findById(req.params.id);
-    
-    if (!post) {
-      return res.status(404).json({
-        success: false,
-        message: 'Post not found'
-      });
-    }
-    
-    // Check if user owns the post
-    if (post.user.toString() !== req.user.id) {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to update this post'
-      });
-    }
-    
-    post = await Post.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true }
-    ).populate('user', 'username');
-    
-    res.json({
-      success: true,
-      data: post,
-      message: 'Post updated successfully'
-    });
+
+    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+
+    if (post.userId.toString() !== req.user.id)
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+
+    post = await Post.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })
+      .populate('userId', 'anonymousName avatar');
+
+    res.json({ success: true, data: post, message: 'Post updated successfully' });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.status(400).json({ success: false, message: error.message });
   }
 };
 
@@ -121,33 +87,17 @@ const updatePost = async (req, res) => {
 const deletePost = async (req, res) => {
   try {
     const post = await Post.findById(req.params.id);
-    
-    if (!post) {
-      return res.status(404).json({
-        success: false,
-        message: 'Post not found'
-      });
-    }
-    
-    // Check if user owns the post
-    if (post.user.toString() !== req.user.id) {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to delete this post'
-      });
-    }
-    
+
+    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+
+    if (post.userId.toString() !== req.user.id)
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+
     await Post.findByIdAndDelete(req.params.id);
-    
-    res.json({
-      success: true,
-      message: 'Post deleted successfully'
-    });
+
+    res.json({ success: true, message: 'Post deleted successfully' });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.status(400).json({ success: false, message: error.message });
   }
 };
 

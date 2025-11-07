@@ -1,107 +1,107 @@
-import React, { useState } from 'react';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
+import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { UserPlus, ArrowLeft } from 'lucide-react';
 
 const Register = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const { signUp } = useAuth();
+  const { signUp, loading } = useAuth();
   const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'student',          // default role
+    anonymousName: ''
+  });
+
+  const handleChange = (e) => {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (password !== confirmPassword) {
-      alert("Passwords do not match!");
+    const { name, email, password, role, anonymousName } = formData;
+
+    if (!name || !email || !password) {
+      toast.error('Please fill in all required fields');
       return;
     }
 
-    await signUp(email, password);
+    await signUp(email, password, name, role, anonymousName);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-medium">
-        <CardHeader className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate('/')}
-              className="mb-4"
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-accent/20 to-background">
+      <div className="w-full max-w-md p-8 bg-card rounded-xl shadow-lg">
+        <h1 className="text-2xl font-bold mb-6 text-center">Register</h1>
+
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <Input
+            type="text"
+            name="name"
+            placeholder="Full Name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
+          <Input
+            type="email"
+            name="email"
+            placeholder="Email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+          <Input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={formData.password}
+            onChange={handleChange}
+            required
+          />
+          <Input
+            type="text"
+            name="anonymousName"
+            placeholder="Anonymous Display Name (optional)"
+            value={formData.anonymousName}
+            onChange={handleChange}
+          />
+
+          {/* Role dropdown */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Role</label>
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              className="w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              required
             >
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
+              <option value="student">Student</option>
+              <option value="counselor">Counselor</option>
+            </select>
           </div>
-          <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
-          <CardDescription>
-            Join our anonymous community. You'll get a unique anonymous name!
-          </CardDescription>
-        </CardHeader>
 
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+          <Button type="submit" variant="gradient" className="w-full" disabled={loading}>
+            {loading ? 'Creating Account...' : 'Register'}
+          </Button>
+        </form>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                minLength={6}
-              />
-            </div>
-
-            <Button type="submit" className="w-full" variant="gradient">
-              <UserPlus className="w-4 h-4 mr-2" />
-              Create Account
-            </Button>
-          </form>
-
-          <div className="mt-4 text-center text-sm">
-            <span className="text-muted-foreground">Already have an account? </span>
-            <button
-              onClick={() => navigate('/login')}
-              className="text-primary hover:underline font-medium"
-            >
-              Sign in
-            </button>
-          </div>
-        </CardContent>
-      </Card>
+        <p className="text-sm text-muted-foreground mt-4 text-center">
+          Already have an account?{' '}
+          <span 
+            className="text-primary cursor-pointer hover:underline" 
+            onClick={() => navigate('/login')}
+          >
+            Login
+          </span>
+        </p>
+      </div>
     </div>
   );
 };

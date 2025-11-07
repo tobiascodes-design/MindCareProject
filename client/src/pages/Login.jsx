@@ -6,16 +6,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { LogIn, ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await signIn(email, password);
+    if (!email || !password) return;
+
+    try {
+      setLoading(true);
+      await signIn(email, password);
+    } catch (error) {
+      console.error(error);
+      toast.error('Failed to sign in. Please check your credentials.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -64,8 +76,17 @@ const Login = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full" variant="gradient">
-              <LogIn className="w-4 h-4 mr-2" />
+            <Button 
+              type="submit" 
+              className="w-full flex justify-center items-center" 
+              variant="gradient"
+              disabled={loading}
+            >
+              {loading ? (
+                <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin mr-2" />
+              ) : (
+                <LogIn className="w-4 h-4 mr-2" />
+              )}
               Sign In
             </Button>
           </form>
@@ -86,4 +107,3 @@ const Login = () => {
 };
 
 export default Login;
-
