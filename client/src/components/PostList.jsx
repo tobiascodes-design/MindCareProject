@@ -1,4 +1,4 @@
-/*
+
 import { useState, useEffect } from 'react';
 import { createPost, fetchPosts, toggleLike } from '../integrations/client';
 
@@ -49,4 +49,3 @@ const PostsList = () => {
 };
 
 export default PostsList;
-*/
