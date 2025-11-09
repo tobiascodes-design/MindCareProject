@@ -8,9 +8,8 @@ export const useAuth = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  const API_BASE = 'http://localhost:5000/api'; // your backend base URL
+  const API_BASE = 'http://localhost:5000/api';
 
-  // Check localStorage for token on load
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem('user'));
     const storedToken = localStorage.getItem('token');
@@ -23,8 +22,8 @@ export const useAuth = () => {
     setLoading(false);
   }, []);
 
-  // Register
-  const signUp = async (name, email, password, role, anonymousName) => {
+  // ✅ Fixed parameter order for signUp
+  const signUp = async (email, password, name, role, anonymousName) => {
     try {
       const res = await axios.post(`${API_BASE}/auth/register`, {
         name,
@@ -36,16 +35,15 @@ export const useAuth = () => {
 
       const { user, token } = res.data.data;
 
-      // Save to localStorage
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('token', token);
-
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
       setUser(user);
       toast.success('Account created! Welcome.');
       navigate('/community');
     } catch (error) {
+      console.error("Signup error:", error.response?.data || error.message);
       toast.error(error.response?.data?.message || 'Failed to sign up');
     }
   };
@@ -53,28 +51,23 @@ export const useAuth = () => {
   // Login
   const signIn = async (email, password) => {
     try {
-      const res = await axios.post(`${API_BASE}/auth/login`, {
-        email,
-        password
-      });
+      const res = await axios.post(`${API_BASE}/auth/login`, { email, password });
 
       const { user, token } = res.data.data;
 
-      // Save to localStorage
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('token', token);
-
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
       setUser(user);
       toast.success('Welcome back!');
       navigate('/community');
     } catch (error) {
+      console.error("Login error:", error.response?.data || error.message);
       toast.error(error.response?.data?.message || 'Failed to sign in');
     }
   };
 
-  // Logout
   const signOut = () => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
@@ -84,11 +77,5 @@ export const useAuth = () => {
     navigate('/');
   };
 
-  return {
-    user,
-    loading,
-    signUp,
-    signIn,
-    signOut
-  };
+  return { user, loading, signUp, signIn, signOut };
 };

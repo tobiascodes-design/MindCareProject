@@ -8,32 +8,15 @@ const register = async (req, res) => {
   try {
     const { name, email, password, role, anonymousName } = req.body;
 
-    // Validation
-    if (!name || !email || !password || !role || !anonymousName) {
+    // ✅ Step 1: Basic validation
+    if (!name || !email || !password || !role) {
       return res.status(400).json({
         success: false,
-        message: 'All fields are required'
+        message: 'Name, email, password, and role are required'
       });
     }
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [
-        { email: email.toLowerCase() },
-        { anonymousName: anonymousName }
-      ]
-    });
-
-    if (existingUser) {
-      return res.status(400).json({
-        success: false,
-        message: existingUser.email === email.toLowerCase() 
-          ? 'User with this email already exists' 
-          : 'Anonymous name is already taken'
-      });
-    }
-
-    // Validate role
+    // ✅ Step 2: Validate role
     if (!['student', 'counselor'].includes(role)) {
       return res.status(400).json({
         success: false,
@@ -41,19 +24,36 @@ const register = async (req, res) => {
       });
     }
 
-    // Create new user
+    // ✅ Step 3: Prepare query for duplicates
+    const query = [{ email: email.toLowerCase() }];
+    if (anonymousName?.trim()) {
+      query.push({ anonymousName: anonymousName.trim() });
+    }
+
+    const existingUser = await User.findOne({ $or: query });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message:
+          existingUser.email === email.toLowerCase()
+            ? 'User with this email already exists'
+            : 'Anonymous name is already taken'
+      });
+    }
+
+    // ✅ Step 4: Create new user
     const user = await User.create({
       name,
       email: email.toLowerCase(),
       password,
       role,
-      anonymousName
+      anonymousName: anonymousName?.trim() || `user_${Date.now()}`
     });
 
-    // Generate token
+    // ✅ Step 5: Generate token
     const token = generateToken(user._id);
 
-    // Return user data (without password)
+    // ✅ Step 6: Send response
     res.status(201).json({
       success: true,
       message: 'User registered successfully',
@@ -68,7 +68,6 @@ const register = async (req, res) => {
         token
       }
     });
-
   } catch (error) {
     console.error('Registration error:', error);
     res.status(500).json({
@@ -86,7 +85,7 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validation
+    // ✅ Step 1: Basic validation
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -94,9 +93,9 @@ const login = async (req, res) => {
       });
     }
 
-    // Find user by email and include password for comparison
+    // ✅ Step 2: Find user by email
     const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
-    
+
     if (!user) {
       return res.status(400).json({
         success: false,
@@ -104,9 +103,8 @@ const login = async (req, res) => {
       });
     }
 
-    // Check password
+    // ✅ Step 3: Compare passwords
     const isMatch = await user.comparePassword(password);
-    
     if (!isMatch) {
       return res.status(400).json({
         success: false,
@@ -114,10 +112,10 @@ const login = async (req, res) => {
       });
     }
 
-    // Generate token
+    // ✅ Step 4: Generate token
     const token = generateToken(user._id);
 
-    // Return user data (without password)
+    // ✅ Step 5: Return user data (without password)
     res.json({
       success: true,
       message: 'Login successful',
@@ -132,7 +130,6 @@ const login = async (req, res) => {
         token
       }
     });
-
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({
@@ -149,7 +146,7 @@ const login = async (req, res) => {
 const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
-    
+
     res.json({
       success: true,
       message: 'Profile retrieved successfully',
