@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const Post = require('../models/Post');
-const { authMiddleware } = require('../middleware/authMiddleware'); // UPDATED: Using your authMiddleware
+const { authMiddleware } = require('../middleware/authMiddleware'); 
+
 
 // @desc    Create a new post
 // @route   POST /api/posts
 // @access  Private
-router.post('/', authMiddleware, async (req, res) => { // UPDATED: Using authMiddleware
+router.post('/', authMiddleware, async (req, res) => { 
   try {
     const { content, author = 'Anonymous' } = req.body;
 
@@ -18,11 +19,11 @@ router.post('/', authMiddleware, async (req, res) => { // UPDATED: Using authMid
       });
     }
 
-    // Create post - UPDATED: Using req.user from authMiddleware
+    // Create post 
     const post = new Post({
       content: content.trim(),
       author: author.trim() || 'Anonymous',
-      userId: req.user._id // UPDATED: Using req.user from authMiddleware
+      userId: req.user._id 
     });
 
     await post.save();
