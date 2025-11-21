@@ -19,6 +19,7 @@ const authRoutes = require('./routes/auth');
 const postRoutes = require('./routes/postRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const articleRoutes = require('./routes/articleRoutes');
+const aiChatRoutes = require('./routes/aiChat');
 
 const app = express();
 const server = http.createServer(app);
@@ -31,7 +32,8 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/chat', chatRoutes);
-app.use('/api', articleRoutes);
+app.use('/api/articles', articleRoutes);
+app.use('/api/ai', aiChatRoutes);
 
 // Basic health check route - UPDATED
 app.get('/api/health', (_req, res) => {
@@ -43,6 +45,7 @@ app.get('/api/health', (_req, res) => {
       auth: '/api/auth',
       posts: '/api/posts',
       chat: '/api/chat',
+      ai: '/api/ai',
       articles: '/api/articles',
       health: '/api/health'
     }

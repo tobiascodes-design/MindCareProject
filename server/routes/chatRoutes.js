@@ -3,7 +3,7 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const Message = require('../models/Message');
 const Chat = require('../models/Chat');
-const { authMiddleware } = require('../middleware/authMiddleware'); // UPDATED: Using your authMiddleware
+const { authMiddleware } = require('../middleware/authMiddleware'); // Using your authMiddleware
 
 // @desc    Get or create chat
 // @route   POST /api/chat
@@ -67,6 +67,59 @@ router.post('/', authMiddleware, async (req, res) => {
   }
 });
 
+// @desc    Join a chat (for community/group chats)
+// @route   POST /api/chat/:chatId/join
+// @access  Private
+router.post('/:chatId/join', authMiddleware, async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const userId = req.user._id;
+
+    // Find the chat
+    const chat = await Chat.findById(chatId);
+    
+    if (!chat) {
+      return res.status(404).json({
+        success: false,
+        message: 'Chat not found'
+      });
+    }
+
+    // Check if user is already in the chat
+    if (chat.users.includes(userId)) {
+      return res.status(200).json({
+        success: true,
+        message: 'User already in this chat',
+        data: await Chat.findById(chatId)
+          .populate('users', 'name email anonymousName role')
+          .populate('groupAdmin', 'name email anonymousName')
+      });
+    }
+
+    // Add user to chat
+    chat.users.push(userId);
+    await chat.save();
+
+    const populatedChat = await Chat.findById(chatId)
+      .populate('users', 'name email anonymousName role')
+      .populate('groupAdmin', 'name email anonymousName');
+
+    res.json({
+      success: true,
+      message: 'Successfully joined the chat',
+      data: populatedChat
+    });
+
+  } catch (error) {
+    console.error('Join chat error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error joining chat',
+      error: error.message
+    });
+  }
+});
+
 // @desc    Get user's chats
 // @route   GET /api/chat
 // @access  Private
@@ -125,7 +178,7 @@ router.get('/:chatId/messages', authMiddleware, async (req, res) => {
 
     const messages = await Message.find({ chat: chatId })
       .populate('sender', 'name email anonymousName role')
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: 1 }) // chronological order
       .limit(limit)
       .skip(skip);
 
@@ -134,7 +187,7 @@ router.get('/:chatId/messages', authMiddleware, async (req, res) => {
 
     res.json({
       success: true,
-      data: messages.reverse(), // Reverse to get chronological order
+      data: messages,
       pagination: {
         currentPage: page,
         totalPages,
@@ -240,8 +293,8 @@ router.put('/mark-read', authMiddleware, async (req, res) => {
     await Message.updateMany(
       {
         chat: chatId,
-        sender: { $ne: userId }, // Messages not sent by current user
-        readBy: { $ne: userId } // Messages not already read by user
+        sender: { $ne: userId },
+        readBy: { $ne: userId }
       },
       { 
         $addToSet: { readBy: userId },
@@ -278,7 +331,6 @@ router.post('/group', authMiddleware, async (req, res) => {
       });
     }
 
-    // Add current user to users array
     const allUsers = [...users, req.user._id];
 
     const groupChat = await Chat.create({

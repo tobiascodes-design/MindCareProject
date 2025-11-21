@@ -1,9 +1,7 @@
 import { useState } from 'react';
+import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
-import { Card, CardContent } from './ui/card';
-import { toast } from 'sonner';
-import { api } from '../integrations/api'; 
 
 const NewPost = ({ onPostCreated }) => {
   const [content, setContent] = useState('');
@@ -11,22 +9,15 @@ const NewPost = ({ onPostCreated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!content.trim()) {
-      toast.error('Please write something');
-      return;
-    }
+    if (!content.trim()) return;
 
     setIsSubmitting(true);
 
     try {
-      await api.post('/posts', { content }); // backend endpoint
-
+      await onPostCreated(content);
       setContent('');
-      toast.success('Post shared!');
-      onPostCreated();
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to create post');
+    } catch (err) {
+      console.error('Error creating post:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -43,12 +34,13 @@ const NewPost = ({ onPostCreated }) => {
             className="min-h-[100px] resize-none"
             maxLength={500}
           />
+
           <div className="flex justify-between items-center">
             <span className="text-xs text-muted-foreground">
               {content.length}/500
             </span>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={isSubmitting || !content.trim()}
               variant="gradient"
             >

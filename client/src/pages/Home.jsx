@@ -1,42 +1,51 @@
+// src/pages/Home.jsx
 import { Button } from "../components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { MessageCircle, Users, BookOpen, Sparkles } from "lucide-react";
+import { Users, BookOpen, Sparkles, Heart, Brain } from "lucide-react";
 
 const Home = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-accent/20 to-background">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       {/* Navigation */}
-      <nav className="border-b border-border/50 backdrop-blur-sm bg-card/50 sticky top-0 z-10">
+      <nav className="border-b border-blue-200/50 backdrop-blur-sm bg-white/80 sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            Community Hub
-          </h1>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+              <Heart className="w-4 h-4 text-white" />
+            </div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              Mindcare
+            </h1>
+          </div>
 
           {user ? (
-            <div className="flex gap-3">
-              <Button onClick={() => navigate("/community")} variant="ghost">
+            <div className="flex gap-2">
+              <Button onClick={() => navigate("/community")} variant="ghost" className="text-blue-600 hover:text-blue-700">
                 Community
               </Button>
-              <Button onClick={() => navigate("/chat")} variant="ghost">
-                Chat
+              <Button onClick={() => navigate("/articles")} variant="ghost" className="text-blue-600 hover:text-blue-700">
+                Resources
               </Button>
-              <Button onClick={() => navigate("/articles")} variant="ghost">
-                Articles
+              <Button onClick={() => navigate("/mood")} variant="ghost" className="text-blue-600 hover:text-blue-700">
+                Mood Tracker
               </Button>
-              <Button onClick={signOut} variant="outline">
+              <Button onClick={signOut} variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50">
                 Sign Out
               </Button>
             </div>
           ) : (
             <div className="flex gap-3">
-              <Button onClick={() => navigate("/login")} variant="ghost">
+              <Button onClick={() => navigate("/login")} variant="ghost" className="text-blue-600 hover:text-blue-700">
                 Login
               </Button>
-              <Button onClick={() => navigate("/register")} variant="gradient">
+              <Button 
+                onClick={() => navigate("/register")} 
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+              >
                 Get Started
               </Button>
             </div>
@@ -45,44 +54,43 @@ const Home = () => {
       </nav>
 
       {/* Hero Section */}
-      <main className="container mx-auto px-4 py-20">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/50 border border-border">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium">
-              Private hearts. Strong minds. One community.
+      <main className="container mx-auto px-4 py-16 md:py-24">
+        <div className="max-w-6xl mx-auto text-center space-y-8">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 border border-blue-200">
+            <Sparkles className="w-4 h-4 text-blue-600" />
+            <span className="text-sm font-medium text-blue-700">
+              Your safe space for mental wellness
             </span>
           </div>
 
-          <h1 className="text-6xl font-bold leading-tight">
-            Let it Out,
+          <h1 className="text-4xl md:text-6xl font-bold leading-tight">
+            Find Your Peace in
             <br />
-            <span className="bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent">
-              You're in a safe place.
+            <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+              Supportive Community
             </span>
           </h1>
 
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Join a supportive community where you can share, connect, and grow freely.
-            Your identity stays private — your voice creates impact.
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            Join a compassionate community where you can share your journey, find support, 
+            and grow together. Your privacy is protected, your voice is valued.
           </p>
 
-          <div className="flex gap-4 justify-center pt-4">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
             {!user && (
               <>
                 <Button
                   size="lg"
-                  variant="gradient"
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-lg h-14 px-8 shadow-lg"
                   onClick={() => navigate("/register")}
-                  className="text-lg h-14 px-8"
                 >
-                  Join Community
+                  Start Your Journey
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
+                  className="border-blue-300 text-blue-600 hover:bg-blue-50 text-lg h-14 px-8"
                   onClick={() => navigate("/login")}
-                  className="text-lg h-14 px-8"
                 >
                   Sign In
                 </Button>
@@ -91,34 +99,33 @@ const Home = () => {
             {user && (
               <Button
                 size="lg"
-                variant="gradient"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-lg h-14 px-8"
                 onClick={() => navigate("/community")}
-                className="text-lg h-14 px-8"
-              >
-                Go to Community
+                >
+                Enter Community
               </Button>
             )}
           </div>
 
           {/* Features */}
-          <div className="grid md:grid-cols-3 gap-6 pt-12">
+          <div className="grid md:grid-cols-3 gap-8 pt-16">
             <FeatureCard
-              icon={<Users className="w-6 h-6 text-primary" />}
-              title="Community Posts"
-              description="Your words matter. Share, support, and grow together in a space that protects your privacy."
-              bgClass="bg-primary/10"
+              icon={<Users className="w-8 h-8 text-blue-600" />}
+              title="Safe Community"
+              description="Share your thoughts and experiences in a moderated, supportive environment that prioritizes your privacy."
+              bgClass="bg-blue-100"
             />
             <FeatureCard
-              icon={<MessageCircle className="w-6 h-6 text-secondary" />}
-              title="Real-Time Chat"
-              description="Connect instantly and share real moments through live chats that bring people together."
-              bgClass="bg-secondary/10"
+              icon={<Brain className="w-8 h-8 text-purple-600" />}
+              title="Mood Tracking"
+              description="Monitor your emotional well-being with our intuitive mood tracker and gain insights into your mental health patterns."
+              bgClass="bg-purple-100"
             />
             <FeatureCard
-              icon={<BookOpen className="w-6 h-6 text-accent-foreground" />}
-              title="Resource Library"
-              description="Access thoughtful articles and real experiences shared by our community."
-              bgClass="bg-accent/50"
+              icon={<BookOpen className="w-8 h-8 text-indigo-600" />}
+              title="Resources"
+              description="Access curated mental health resources, articles, and tools to support your wellness journey."
+              bgClass="bg-indigo-100"
             />
           </div>
         </div>
@@ -129,12 +136,12 @@ const Home = () => {
 
 // FeatureCard component
 const FeatureCard = ({ icon, title, description, bgClass }) => (
-  <div className="p-6 rounded-2xl bg-card border border-border hover:shadow-medium transition-all">
-    <div className={`w-12 h-12 rounded-full ${bgClass} flex items-center justify-center mb-4 mx-auto`}>
+  <div className="group p-8 rounded-2xl bg-white border border-gray-200 hover:border-blue-300 hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
+    <div className={`w-16 h-16 rounded-2xl ${bgClass} flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition-transform duration-300`}>
       {icon}
     </div>
-    <h3 className="font-semibold text-lg mb-2">{title}</h3>
-    <p className="text-sm text-muted-foreground">{description}</p>
+    <h3 className="font-semibold text-xl mb-4 text-gray-800">{title}</h3>
+    <p className="text-gray-600 leading-relaxed">{description}</p>
   </div>
 );
 

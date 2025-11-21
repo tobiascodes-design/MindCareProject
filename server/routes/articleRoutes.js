@@ -6,7 +6,7 @@ const Article = require('../models/Article');
 const adminAuth = require('../middleware/adminAuth'); // Adjust path as needed
 
 // GET /api/articles - Get all articles (public route)
-router.get('/articles', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const articles = await Article.find()
       .sort({ createdAt: -1 }) // Sort by newest first
@@ -26,8 +26,41 @@ router.get('/articles', async (req, res) => {
   }
 });
 
+// GET /api/articles/:id - Get single article by ID
+router.get('/:id', async (req, res) => {
+  try {
+    const article = await Article.findById(req.params.id).select('-__v');
+    
+    if (!article) {
+      return res.status(404).json({
+        success: false,
+        message: 'Article not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      data: article
+    });
+  } catch (error) {
+    console.error('Error fetching article:', error);
+    
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid article ID'
+      });
+    }
+    
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching article'
+    });
+  }
+});
+
 // POST /api/articles - Create new article (admin protected)
-router.post('/articles', adminAuth, async (req, res) => {
+router.post('/', adminAuth, async (req, res) => {
   try {
     const { title, content, author } = req.body;
 
@@ -68,6 +101,87 @@ router.post('/articles', adminAuth, async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error while creating article'
+    });
+  }
+});
+
+// PUT /api/articles/:id - Update article (admin protected)
+router.put('/:id', adminAuth, async (req, res) => {
+  try {
+    const { title, content, author } = req.body;
+
+    const article = await Article.findByIdAndUpdate(
+      req.params.id,
+      { title, content, author },
+      { new: true, runValidators: true }
+    ).select('-__v');
+
+    if (!article) {
+      return res.status(404).json({
+        success: false,
+        message: 'Article not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Article updated successfully',
+      data: article
+    });
+  } catch (error) {
+    console.error('Error updating article:', error);
+    
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation error',
+        errors: Object.values(error.errors).map(e => e.message)
+      });
+    }
+    
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid article ID'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Server error while updating article'
+    });
+  }
+});
+
+// DELETE /api/articles/:id - Delete article (admin protected)
+router.delete('/:id', adminAuth, async (req, res) => {
+  try {
+    const article = await Article.findByIdAndDelete(req.params.id);
+
+    if (!article) {
+      return res.status(404).json({
+        success: false,
+        message: 'Article not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Article deleted successfully'
+    });
+  } catch (error) {
+    console.error('Error deleting article:', error);
+    
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid article ID'
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Server error while deleting article'
     });
   }
 });

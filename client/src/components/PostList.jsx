@@ -1,32 +1,14 @@
-
-import { useState, useEffect } from 'react';
-import { createPost, fetchPosts, toggleLike } from '../integrations/client';
+import { useEffect, useState } from 'react';
+import PostCard from './PostCard';
+import { api } from '../integrations/api';
 
 const PostsList = () => {
   const [posts, setPosts] = useState([]);
 
   const loadPosts = async () => {
     try {
-      const data = await fetchPosts();
-      setPosts(data.data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handlePost = async (content) => {
-    try {
-      await createPost(content);
-      loadPosts(); // refresh posts
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleLike = async (postId) => {
-    try {
-      await toggleLike(postId);
-      loadPosts(); // refresh posts
+      const { data } = await api.get('/posts');
+      setPosts(data.data || []);
     } catch (err) {
       console.error(err);
     }
@@ -37,12 +19,9 @@ const PostsList = () => {
   }, []);
 
   return (
-    <div>
+    <div className="space-y-4">
       {posts.map(post => (
-        <div key={post._id}>
-          <p>{post.content}</p>
-          <button onClick={() => handleLike(post._id)}>Like ({post.likes})</button>
-        </div>
+        <PostCard key={post._id} post={post} onPostUpdated={loadPosts} />
       ))}
     </div>
   );

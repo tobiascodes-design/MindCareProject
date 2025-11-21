@@ -59,6 +59,14 @@ const App = () => {
               }
             />
             <Route
+              path="/chat/:chatId"
+              element={
+                <ProtectedRoute>
+                  <Chat />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/articles"
               element={
                 <ProtectedRoute>
