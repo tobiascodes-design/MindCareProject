@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5000/api';
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 export const api = axios.create({
   baseURL: API_BASE,
@@ -17,42 +17,33 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ------------------------
 // POSTS
-// ------------------------
-
-// Fetch posts with optional pagination
 export const fetchPosts = async (page = 1, limit = 10) => {
   const res = await api.get(`/posts?page=${page}&limit=${limit}`);
-  return res.data; // { success, data: posts[], pagination }
+  return res.data;
 };
 
-// Create a new post
 export const createPost = async (content) => {
   const res = await api.post('/posts', { content });
-  return res.data; // { success, message, data: post }
+  return res.data;
 };
 
-// Toggle like/unlike a post
 export const toggleLike = async (postId) => {
   const res = await api.put(`/posts/${postId}/like`);
-  return res.data; // { success, message, data: post, hasLiked: boolean }
+  return res.data;
 };
 
-// Fetch single post
 export const fetchPost = async (postId) => {
   const res = await api.get(`/posts/${postId}`);
-  return res.data; // { success, data: post }
+  return res.data;
 };
 
-// Update a post
 export const updatePost = async (postId, content) => {
   const res = await api.put(`/posts/${postId}`, { content });
-  return res.data; // { success, message, data: post }
+  return res.data;
 };
 
-// Delete a post
 export const deletePost = async (postId) => {
   const res = await api.delete(`/posts/${postId}`);
-  return res.data; // { success, message }
+  return res.data;
 };

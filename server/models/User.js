@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-// Define schema
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -53,7 +52,7 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// ✅ Hash password before saving
+// Hash password before saving
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   const salt = await bcrypt.genSalt(10);
@@ -61,8 +60,7 @@ userSchema.pre('save', async function (next) {
   next();
 });
 
-
-// ✅ Compare password method (used during login)
+// Compare password method (used during login)
 userSchema.methods.comparePassword = async function (enteredPassword) {
   try {
     return await bcrypt.compare(enteredPassword, this.password);
@@ -71,9 +69,9 @@ userSchema.methods.comparePassword = async function (enteredPassword) {
   }
 };
 
-// ✅ Ensure unique indexes are properly enforced
-userSchema.index({ email: 1 }, { unique: true });
-userSchema.index({ anonymousName: 1 }, { unique: true });
+// Only add non-duplicate indexes
+userSchema.index({ role: 1 });
+userSchema.index({ isOnline: 1 });
+userSchema.index({ createdAt: -1 });
 
-// ✅ Export model
 module.exports = mongoose.model('User', userSchema);
