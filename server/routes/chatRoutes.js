@@ -120,6 +120,84 @@ router.post('/:chatId/join', authMiddleware, async (req, res) => {
   }
 });
 
+// @desc    Get discoverable support groups
+// @route   GET /api/chat/groups
+// @access  Private
+router.get('/groups', authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const allGroups = await Chat.find({ isGroupChat: true, isPermanent: true })
+      .populate('groupAdmin', 'anonymousName')
+      .sort({ category: 1, chatName: 1 });
+
+    const groups = allGroups.map(group => {
+      const isMember = group.users.some(u => u.toString() === userId.toString());
+      const memberCount = group.users.length;
+      return {
+        _id: group._id,
+        chatName: group.chatName,
+        description: group.description,
+        category: group.category,
+        tags: group.tags,
+        rules: group.rules,
+        privacy: group.privacy,
+        maxMembers: group.maxMembers,
+        isPermanent: group.isPermanent,
+        isGroupChat: group.isGroupChat,
+        memberCount,
+        isMember,
+        createdAt: group.createdAt,
+        updatedAt: group.updatedAt,
+      };
+    });
+
+    res.json({ success: true, data: groups });
+  } catch (error) {
+    console.error('Get groups error:', error);
+    res.status(500).json({ success: false, message: 'Error fetching support groups' });
+  }
+});
+
+// @desc    Leave a support group
+// @route   POST /api/chat/:chatId/leave
+// @access  Private
+router.post('/:chatId/leave', authMiddleware, async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const userId = req.user._id;
+
+    const chat = await Chat.findById(chatId);
+    if (!chat) {
+      return res.status(404).json({ success: false, message: 'Group not found' });
+    }
+
+    if (!chat.isGroupChat) {
+      return res.status(400).json({ success: false, message: 'Cannot leave a direct chat' });
+    }
+
+    if (chat.isPermanent) {
+      return res.status(400).json({ success: false, message: 'Cannot leave a permanent support group' });
+    }
+
+    if (!chat.users.includes(userId)) {
+      return res.status(400).json({ success: false, message: 'You are not a member of this group' });
+    }
+
+    chat.users.pull(userId);
+    await chat.save();
+
+    const populated = await Chat.findById(chatId)
+      .populate('users', 'name email anonymousName role')
+      .populate('groupAdmin', 'name email anonymousName');
+
+    res.json({ success: true, message: 'Left the group', data: populated });
+  } catch (error) {
+    console.error('Leave group error:', error);
+    res.status(500).json({ success: false, message: 'Error leaving group' });
+  }
+});
+
 // @desc    Get user's chats
 // @route   GET /api/chat
 // @access  Private
@@ -178,7 +256,8 @@ router.get('/:chatId/messages', authMiddleware, async (req, res) => {
 
     const messages = await Message.find({ chat: chatId })
       .populate('sender', 'name email anonymousName role')
-      .sort({ createdAt: 1 }) // chronological order
+      .populate({ path: 'replyTo', populate: { path: 'sender', select: 'anonymousName' } })
+      .sort({ createdAt: 1 })
       .limit(limit)
       .skip(skip);
 
@@ -212,7 +291,7 @@ router.get('/:chatId/messages', authMiddleware, async (req, res) => {
 // @access  Private
 router.post('/message', authMiddleware, async (req, res) => {
   try {
-    const { content, chatId } = req.body;
+    const { content, chatId, replyTo } = req.body;
 
     if (!content || !chatId) {
       return res.status(400).json({
@@ -221,7 +300,6 @@ router.post('/message', authMiddleware, async (req, res) => {
       });
     }
 
-    // Check if user is part of the chat
     const chat = await Chat.findOne({
       _id: chatId,
       users: { $elemMatch: { $eq: req.user._id } }
@@ -234,22 +312,30 @@ router.post('/message', authMiddleware, async (req, res) => {
       });
     }
 
-    // Create message
     const messageData = {
       sender: req.user._id,
       content,
       chat: chatId,
     };
 
+    if (replyTo) {
+      messageData.replyTo = replyTo;
+    }
+
     let message = await Message.create(messageData);
     message = await message.populate('sender', 'name email anonymousName role');
+    if (replyTo) {
+      message = await message.populate({
+        path: 'replyTo',
+        populate: { path: 'sender', select: 'anonymousName' }
+      });
+    }
     message = await message.populate('chat');
     message = await Message.populate(message, {
       path: 'chat.users',
       select: 'name email anonymousName role'
     });
 
-    // Update chat's latest message
     await Chat.findByIdAndUpdate(chatId, {
       latestMessage: message
     });

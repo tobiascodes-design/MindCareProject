@@ -22,6 +22,10 @@ const postSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   }],
+  supportReactions: [{
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    type: { type: String, enum: ['hug', 'strength', 'heart', 'prayer', 'star', 'rainbow'] }
+  }],
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

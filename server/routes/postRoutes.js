@@ -149,6 +149,62 @@ router.put('/:id/like', authMiddleware, async (req, res) => { // UPDATED: Using 
   }
 });
 
+// @desc    Toggle support reaction on a post
+// @route   PUT /api/posts/:id/reaction
+// @access  Private
+router.put('/:id/reaction', authMiddleware, async (req, res) => {
+  try {
+    const { type } = req.body;
+    const validReactions = ['hug', 'strength', 'heart', 'prayer', 'star', 'rainbow'];
+
+    if (!validReactions.includes(type)) {
+      return res.status(400).json({ success: false, message: 'Invalid reaction type' });
+    }
+
+    const post = await Post.findById(req.params.id);
+    if (!post) {
+      return res.status(404).json({ success: false, message: 'Post not found' });
+    }
+
+    const existingIndex = post.supportReactions.findIndex(
+      r => r.user.toString() === req.user._id.toString() && r.type === type
+    );
+
+    if (existingIndex > -1) {
+      post.supportReactions.splice(existingIndex, 1);
+    } else {
+      post.supportReactions.push({ user: req.user._id, type });
+    }
+
+    await post.save();
+    await post.populate('userId', 'name email anonymousName role');
+
+    const reactionsSummary = {};
+    post.supportReactions.forEach(r => {
+      if (!reactionsSummary[r.type]) {
+        reactionsSummary[r.type] = { count: 0, users: [] };
+      }
+      reactionsSummary[r.type].count++;
+      reactionsSummary[r.type].users.push(r.user);
+    });
+
+    res.json({
+      success: true,
+      data: post,
+      reactions: reactionsSummary,
+      userReactions: post.supportReactions
+        .filter(r => r.user.toString() === req.user._id.toString())
+        .map(r => r.type)
+    });
+  } catch (error) {
+    console.error('Reaction error:', error);
+    if (error.kind === 'ObjectId') {
+      return res.status(400).json({ success: false, message: 'Invalid post ID' });
+    }
+    res.status(500).json({ success: false, message: 'Server error processing reaction' });
+  }
+});
+
 // @desc    Get a single post
 // @route   GET /api/posts/:id
 // @access  Private

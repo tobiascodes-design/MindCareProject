@@ -20,6 +20,8 @@ const postRoutes = require('./routes/postRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const articleRoutes = require('./routes/articleRoutes');
 const aiChatRoutes = require('./routes/aiChat');
+const commentRoutes = require('./routes/commentRoutes');
+const encouragementRoutes = require('./routes/encouragementRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -40,6 +42,8 @@ app.use('/api/posts', postRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/ai', aiChatRoutes);
+app.use('/api/comments', commentRoutes);
+app.use('/api/encouragement', encouragementRoutes);
 
 // Basic health check route
 app.get('/api/health', (_req, res) => {
@@ -53,6 +57,8 @@ app.get('/api/health', (_req, res) => {
       chat: '/api/chat',
       ai: '/api/ai',
       articles: '/api/articles',
+      comments: '/api/comments',
+      encouragement: '/api/encouragement',
       health: '/api/health',
     },
   });
@@ -98,17 +104,29 @@ io.on('connection', (socket) => {
 
   socket.on('sendMessage', async (data) => {
     try {
-      const { chatId, content } = data;
+      const { chatId, content, replyTo } = data;
 
-      const message = new Message({
+      const messageData = {
         sender: socket.userId,
         content: content,
         chat: chatId,
-      });
+      };
+
+      if (replyTo) {
+        messageData.replyTo = replyTo;
+      }
+
+      const message = new Message(messageData);
 
       await message.save();
 
       await message.populate('sender', 'name email anonymousName');
+      if (replyTo) {
+        await message.populate({
+          path: 'replyTo',
+          populate: { path: 'sender', select: 'anonymousName' }
+        });
+      }
       await message.populate('chat');
 
       await Chat.findByIdAndUpdate(chatId, {

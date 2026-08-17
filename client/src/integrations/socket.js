@@ -26,33 +26,45 @@ const getRandomBotMessage = () =>
  * @returns {Socket} socket
  */
 export const initSocket = (chatId, userId, onNewMessage) => {
-  if (!socket) {
-    socket = io(SOCKET_URL, {
-      query: { chatId, userId },
-      transports: ['websocket'],
-      reconnectionAttempts: 5,
-      timeout: 30000,
-    });
-
-    socket.on('connect', () => console.log('Socket connected:', socket.id));
-    socket.on('disconnect', (reason) => console.log('Socket disconnected:', reason));
-    socket.on('connect_error', (err) => console.error('Socket error:', err));
-
-    socket.on('newMessage', (msg) => {
-      if (onNewMessage) onNewMessage(msg);
-    });
-
-    // Bot messages every 2–5 minutes
-    botInterval = setInterval(() => {
-      const botMsg = {
-        _id: `bot-${Date.now()}`,
-        content: getRandomBotMessage(),
-        sender: { _id: 'bot', name: 'Motivational Bot' },
-        createdAt: new Date().toISOString(),
-      };
-      if (onNewMessage) onNewMessage(botMsg);
-    }, 2 * 60 * 1000 + Math.random() * 3 * 60 * 1000);
+  if (socket) {
+    socket.disconnect();
+    socket = null;
   }
+  if (botInterval) clearInterval(botInterval);
+
+  const token = localStorage.getItem('token');
+
+  socket = io(SOCKET_URL, {
+    auth: { token },
+    query: { chatId, userId },
+    transports: ['websocket'],
+    reconnectionAttempts: 5,
+    timeout: 30000,
+  });
+
+  socket.on('connect', () => {
+    console.log('Socket connected:', socket.id);
+    socket.emit('joinChat', chatId);
+  });
+  socket.on('disconnect', (reason) => console.log('Socket disconnected:', reason));
+  socket.on('connect_error', (err) => {
+    console.error('Socket error:', err.message);
+  });
+
+  socket.on('newMessage', (msg) => {
+    if (onNewMessage) onNewMessage(msg);
+  });
+
+  // Bot messages every 2–5 minutes
+  botInterval = setInterval(() => {
+    const botMsg = {
+      _id: `bot-${Date.now()}`,
+      content: getRandomBotMessage(),
+      sender: { _id: 'bot', anonymousName: 'MindCare Bot' },
+      createdAt: new Date().toISOString(),
+    };
+    if (onNewMessage) onNewMessage(botMsg);
+  }, 2 * 60 * 1000 + Math.random() * 3 * 60 * 1000);
 
   return socket;
 };

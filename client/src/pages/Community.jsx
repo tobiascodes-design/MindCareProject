@@ -4,15 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { useAuth } from '../hooks/useAuth';
 import NewPost from '../components/NewPost';
+import CommentSection from '../components/CommentSection';
+import SupportReactions from '../components/SupportReactions';
+import PrivateEncouragement from '../components/PrivateEncouragement';
 import { 
-  Loader2, MessageCircle, BookOpen, LogOut, Users, Edit, Trash2, Server, 
-  Heart, Plus, Calendar, Shield, X, Lock, Globe, Users as UsersIcon, 
-  Target, BookText, Hash, Send, MoreVertical
+  Loader2, Users, Trash2, Edit,
+  Mail
 } from 'lucide-react';
 import { api } from '../integrations/api';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../components/ui/dialog';
-import { Input } from '../components/ui/input';
-import { Textarea } from '../components/ui/textarea';
 import ChatList from '../components/ui/ChatList';
 
 const Community = () => {
@@ -22,35 +21,14 @@ const Community = () => {
   const [chats, setChats] = useState([]);
   const [activeTab, setActiveTab] = useState('posts');
   const [loading, setLoading] = useState(true);
-  const [chatsLoading, setChatsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [editingPost, setEditingPost] = useState(null);
-  const [editContent, setEditContent] = useState('');
   const [backendOnline, setBackendOnline] = useState(true);
-  const [showCreateGroup, setShowCreateGroup] = useState(false);
-  const [creatingGroup, setCreatingGroup] = useState(false);
-  const [groupForm, setGroupForm] = useState({
-    name: '',
-    description: '',
-    privacy: 'public',
-    category: '',
-    tags: '',
-    rules: '',
-    maxMembers: 50
-  });
-
-  const groupCategories = [
-    { value: 'anxiety', label: 'Anxiety Support', icon: '💭' },
-    { value: 'depression', label: 'Depression Support', icon: '🌧️' },
-    { value: 'stress', label: 'Stress Management', icon: '🍃' },
-    { value: 'mindfulness', label: 'Mindfulness & Meditation', icon: '🧘' },
-    { value: 'relationships', label: 'Relationship Support', icon: '💑' },
-    { value: 'self-care', label: 'Self-Care Strategies', icon: '💖' },
-    { value: 'trauma', label: 'Trauma Recovery', icon: '🕊️' },
-    { value: 'addiction', label: 'Addiction Recovery', icon: '🌟' },
-    { value: 'parenting', label: 'Parenting & Family', icon: '👨‍👩‍👧‍👦' },
-    { value: 'work-life', label: 'Work-Life Balance', icon: '⚖️' }
-  ];
+  const [encouragementPost, setEncouragementPost] = useState(null);
+  const [showEncouragement, setShowEncouragement] = useState(false);
+  const [allGroups, setAllGroups] = useState([]);
+  const [joiningGroup, setJoiningGroup] = useState(null);
+  const [editingPostId, setEditingPostId] = useState(null);
+  const [editContent, setEditContent] = useState('');
 
   // -------------------------
   // Backend Connection Check
@@ -99,10 +77,12 @@ const Community = () => {
   const fetchChats = useCallback(async () => {
     if (!backendOnline) return;
 
-    setChatsLoading(true);
     try {
-      const response = await api.get('/chat');
-      let chatsData = response.data?.data || response.data?.chats || [];
+      const [userChatsRes, allGroupsRes] = await Promise.all([
+        api.get('/chat'),
+        api.get('/chat/groups')
+      ]);
+      let chatsData = userChatsRes.data?.data || userChatsRes.data?.chats || [];
       const enhancedChats = chatsData.map(chat => ({
         ...chat,
         memberCount: chat.users?.length || 1,
@@ -111,10 +91,9 @@ const Community = () => {
         privacy: chat.privacy || 'public'
       }));
       setChats(enhancedChats);
+      setAllGroups(allGroupsRes.data?.data || []);
     } catch (err) {
       setError('Failed to fetch support groups. Please try again.');
-    } finally {
-      setChatsLoading(false);
     }
   }, [backendOnline]);
 
@@ -129,57 +108,19 @@ const Community = () => {
   // -------------------------
   const handleJoinChat = useCallback(async (chat) => {
     if (!user) return navigate('/login');
-    navigate(`/chat/${chat._id}`);
-  }, [user, navigate]);
-
-  // -------------------------
-  // Create Support Group
-  // -------------------------
-  const handleCreateGroup = async () => {
-    if (!backendOnline) return setError('Backend server is offline.');
-    if (!groupForm.name.trim() || !groupForm.description.trim() || !groupForm.category) {
-      setError('Name, description, and category required.');
-      return;
-    }
-    setCreatingGroup(true);
-    setError(null);
+    setJoiningGroup(chat._id);
     try {
-      const userId = user._id || user.id || user.userId;
-      if (!userId) return setError('User ID not found.');
-      const groupData = {
-        name: groupForm.name.trim(),
-        description: groupForm.description.trim(),
-        privacy: groupForm.privacy,
-        category: groupForm.category,
-        tags: groupForm.tags.split(',').map(tag => tag.trim()).filter(Boolean),
-        rules: groupForm.rules.trim() || 'Be respectful and supportive of all members.',
-        maxMembers: groupForm.maxMembers,
-        createdBy: userId,
-        members: [userId]
-      };
-      await api.post('/chat', groupData);
+      await api.post(`/chat/${chat._id}/join`);
       await fetchChats();
-      setShowCreateGroup(false);
-      setError('Support group created successfully!');
-      setGroupForm({
-        name: '',
-        description: '',
-        privacy: 'public',
-        category: '',
-        tags: '',
-        rules: '',
-        maxMembers: 50
-      });
     } catch (err) {
-      const errorData = err.response?.data;
-      setError(errorData?.message || errorData?.error || 'Failed to create support group.');
+      setError('Failed to join group.');
     } finally {
-      setCreatingGroup(false);
+      setJoiningGroup(null);
     }
-  };
+  }, [user, navigate, fetchChats]);
 
   // -------------------------
-  // Create/Edit/Delete Posts
+  // Create/Delete Posts
   // -------------------------
   const handleCreatePost = async (content) => {
     if (!backendOnline) return setError('Backend server offline.');
@@ -188,18 +129,6 @@ const Community = () => {
       fetchPosts();
     } catch {
       setError('Failed to create post.');
-    }
-  };
-
-  const handleEditPost = async (postId) => {
-    if (!editContent.trim()) return setError('Post content cannot be empty');
-    try {
-      await api.put(`/posts/${postId}`, { content: editContent.trim() });
-      setPosts(prev => prev.map(post => post._id === postId ? { ...post, content: editContent.trim() } : post));
-      setEditingPost(null);
-      setEditContent('');
-    } catch {
-      setError('Failed to edit post.');
     }
   };
 
@@ -213,14 +142,33 @@ const Community = () => {
     }
   };
 
-  const startEditing = (post) => {
-    setEditingPost(post._id);
-    setEditContent(post.content);
+  const handleEditPost = async (postId) => {
+    if (!editContent.trim()) return;
+    try {
+      await api.put(`/posts/${postId}`, { content: editContent.trim() });
+      setPosts(prev => prev.map(p => p._id === postId ? { ...p, content: editContent.trim() } : p));
+      setEditingPostId(null);
+      setEditContent('');
+    } catch {
+      setError('Failed to edit post.');
+    }
   };
-  const cancelEditing = () => { setEditingPost(null); setEditContent(''); };
+
   const isPostOwner = (post) => {
     const userId = user._id || user.id || user.userId;
-    return post.author?._id === userId || post.userId === userId || post.createdBy === userId;
+    const postUserId = post.userId?._id || post.userId;
+    return String(postUserId) === String(userId);
+  };
+
+  const handleReactionUpdate = (postId, reactions, userReactions) => {
+    setPosts(prev => prev.map(post =>
+      post._id === postId ? { ...post, supportReactions: Object.entries(reactions).flatMap(([type, data]) => data.users.map(u => ({ user: u, type }))), _userReactions: userReactions } : post
+    ));
+  };
+
+  const openEncouragement = (post) => {
+    setEncouragementPost(post);
+    setShowEncouragement(true);
   };
 
   // -------------------------
@@ -237,9 +185,27 @@ const Community = () => {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
       {/* TAB NAV */}
       <div className="container mx-auto px-4 py-6 max-w-6xl">
-        <div className="flex justify-center gap-4">
-          <Button onClick={() => setActiveTab('posts')} className={activeTab==='posts'?'bg-purple-600 text-white':'bg-white'}>Community Posts</Button>
-          <Button onClick={() => setActiveTab('chats')} className={activeTab==='chats'?'bg-purple-600 text-white':'bg-white'}>Support Groups</Button>
+        <div className="flex justify-center gap-3">
+          <button
+            onClick={() => setActiveTab('posts')}
+            className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all ${
+              activeTab === 'posts'
+                ? 'bg-purple-600 text-white shadow-md shadow-purple-200'
+                : 'bg-white text-gray-600 border border-gray-200 hover:border-purple-300 hover:text-purple-600'
+            }`}
+          >
+            Community Posts
+          </button>
+          <button
+            onClick={() => setActiveTab('chats')}
+            className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all ${
+              activeTab === 'chats'
+                ? 'bg-purple-600 text-white shadow-md shadow-purple-200'
+                : 'bg-white text-gray-600 border border-gray-200 hover:border-purple-300 hover:text-purple-600'
+            }`}
+          >
+            Support Groups
+          </button>
         </div>
       </div>
 
@@ -251,65 +217,178 @@ const Community = () => {
             {error && <div className="bg-red-100 text-red-700 p-3 rounded-xl">{error}</div>}
             {loading ? <Loader2 className="w-8 h-8 animate-spin mx-auto" /> :
               posts.length===0 ? <p className="text-center">No posts yet</p> :
-              posts.map(post => (
-                <div key={post._id} className="bg-white p-4 rounded-xl shadow-sm space-y-2">
-                  <div className="flex justify-between">
-                    <p className="text-gray-700">{post.content}</p>
-                    {isPostOwner(post) && (
-                      <div className="flex gap-2">
-                        <Button size="sm" onClick={() => startEditing(post)}>Edit</Button>
-                        <Button size="sm" onClick={() => handleDeletePost(post._id)}>Delete</Button>
+              posts.map(post => {
+                const postReactions = {};
+                const userReactionTypes = [];
+                (post.supportReactions || []).forEach(r => {
+                  if (!postReactions[r.type]) postReactions[r.type] = { count: 0, users: [] };
+                  postReactions[r.type].count++;
+                  postReactions[r.type].users.push(r.user);
+                });
+                if (post._userReactions) {
+                  userReactionTypes.push(...post._userReactions);
+                }
+
+                return (
+                  <div key={post._id} className="bg-white p-5 rounded-xl shadow-sm space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <p className="text-sm text-purple-600 font-medium mb-2">
+                          {post.userId?.anonymousName || 'Anonymous'}
+                        </p>
+                        {editingPostId === post._id ? (
+                          <div className="space-y-2">
+                            <textarea
+                              value={editContent}
+                              onChange={(e) => setEditContent(e.target.value)}
+                              className="w-full p-2 border border-purple-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-purple-200"
+                              rows={3}
+                              maxLength={1000}
+                              autoFocus
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => handleEditPost(post._id)}
+                                className="px-3 py-1 bg-purple-600 text-white text-xs rounded-lg hover:bg-purple-700"
+                              >
+                                Save
+                              </button>
+                              <button
+                                onClick={() => { setEditingPostId(null); setEditContent(''); }}
+                                className="px-3 py-1 bg-gray-200 text-gray-700 text-xs rounded-lg hover:bg-gray-300"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-gray-700 whitespace-pre-wrap">{post.content}</p>
+                        )}
                       </div>
-                    )}
+                      {isPostOwner(post) && editingPostId !== post._id && (
+                        <div className="flex gap-1 ml-3 flex-shrink-0">
+                          <button
+                            onClick={() => { setEditingPostId(post._id); setEditContent(post.content); }}
+                            className="p-2 text-purple-500 hover:bg-purple-50 rounded-lg transition-colors"
+                            title="Edit post"
+                          >
+                            <Edit className="w-5 h-5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePost(post._id)}
+                            className="p-2 text-red-400 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Delete post"
+                          >
+                            <Trash2 className="w-5 h-5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <SupportReactions
+                      postId={post._id}
+                      reactions={postReactions}
+                      userReactions={userReactionTypes}
+                      onReactionUpdate={(reactions, userReactions) => handleReactionUpdate(post._id, reactions, userReactions)}
+                    />
+
+                    <div className="flex items-center gap-4 pt-1 border-t border-gray-100">
+                      <span className="text-sm text-gray-500">💖 {post.likes || 0} likes</span>
+                      {!isPostOwner(post) && (
+                        <button
+                          onClick={() => openEncouragement(post)}
+                          className="flex items-center gap-1 text-sm text-gray-500 hover:text-pink-500 transition-colors"
+                        >
+                          <Mail className="w-4 h-4" />
+                          Send encouragement
+                        </button>
+                      )}
+                    </div>
+
+                    <CommentSection postId={post._id} currentUserId={user._id || user.id} />
                   </div>
-                  <div className="flex gap-4 text-sm text-gray-500">
-                    <span>💖 {post.likes || 0} supports</span>
-                    <span>💬 {post.comments?.length || 0} responses</span>
-                  </div>
-                </div>
-              ))
+                );
+              })
             }
           </>
         ) : (
           <>
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold">Support Groups</h2>
-              <Button onClick={() => setShowCreateGroup(true)} className="bg-purple-600 text-white">Create Support Group</Button>
             </div>
             {error && <div className="bg-red-100 text-red-700 p-3 rounded-xl">{error}</div>}
-            {chatsLoading ? <Loader2 className="w-8 h-8 animate-spin mx-auto" /> :
-              <ChatList chats={chats} loading={chatsLoading} onJoinChat={handleJoinChat} />
-            }
+
+            {chats.length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold mb-4 text-gray-700">Your Groups</h3>
+                <ChatList chats={chats} loading={false} onJoinChat={(chat) => navigate(`/chat/${chat._id}`)} />
+              </div>
+            )}
+
+            <div>
+              <h3 className="text-lg font-semibold mb-4 text-gray-700">Discover Support Groups</h3>
+              {loading ? <Loader2 className="w-8 h-8 animate-spin mx-auto" /> : (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {allGroups.filter(g => !chats.find(c => c._id === g._id)).map(group => (
+                    <div key={group._id} className="bg-white/80 backdrop-blur-sm border border-purple-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-lg">
+                          {group.category === 'anxiety' && '💭'}
+                          {group.category === 'depression' && '🌧️'}
+                          {group.category === 'stress' && '🍃'}
+                          {group.category === 'mindfulness' && '🧘'}
+                          {group.category === 'relationships' && '💑'}
+                          {group.category === 'self-care' && '💖'}
+                          {group.category === 'trauma' && '🕊️'}
+                          {group.category === 'addiction' && '🌟'}
+                          {group.category === 'parenting' && '👨‍👩‍👧‍👦'}
+                          {group.category === 'work-life' && '⚖️'}
+                          {!['anxiety','depression','stress','mindfulness','relationships','self-care','trauma','addiction','parenting','work-life'].includes(group.category) && '💜'}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-semibold text-gray-800 truncate">{group.chatName}</h4>
+                          <span className="text-xs text-gray-500 capitalize">{group.category} • {group.memberCount} members</span>
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-3 line-clamp-2">{group.description}</p>
+                      {group.tags && group.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {group.tags.slice(0, 3).map((tag, i) => (
+                            <span key={i} className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs rounded-full">#{tag}</span>
+                          ))}
+                        </div>
+                      )}
+                      <Button
+                        onClick={() => handleJoinChat(group)}
+                        disabled={joiningGroup === group._id}
+                        className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl"
+                      >
+                        {joiningGroup === group._id ? (
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        ) : (
+                          <Users className="w-4 h-4 mr-2" />
+                        )}
+                        {group.isMember ? 'Enter Group' : 'Join Group'}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </>
         )}
       </main>
 
-      {/* CREATE GROUP MODAL */}
-      <Dialog open={showCreateGroup} onOpenChange={setShowCreateGroup}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Create Support Group</DialogTitle>
-            <DialogDescription>Build a safe space for community support</DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <Input placeholder="Group Name" value={groupForm.name} onChange={e => setGroupForm({...groupForm,name:e.target.value})}/>
-            <Textarea placeholder="Description" value={groupForm.description} onChange={e => setGroupForm({...groupForm,description:e.target.value})}/>
-            <select value={groupForm.category} onChange={e => setGroupForm({...groupForm,category:e.target.value})}>
-              <option value="">Select Category</option>
-              {groupCategories.map(cat => <option key={cat.value} value={cat.value}>{cat.label}</option>)}
-            </select>
-            <Input placeholder="Tags" value={groupForm.tags} onChange={e => setGroupForm({...groupForm,tags:e.target.value})}/>
-            <Textarea placeholder="Rules" value={groupForm.rules} onChange={e => setGroupForm({...groupForm,rules:e.target.value})}/>
-            <Input type="number" placeholder="Max Members" value={groupForm.maxMembers} onChange={e => setGroupForm({...groupForm,maxMembers:parseInt(e.target.value)||50})}/>
-
-            <div className="flex gap-3">
-              <Button onClick={handleCreateGroup} disabled={creatingGroup}>Create Group</Button>
-              <Button variant="outline" onClick={()=>setShowCreateGroup(false)}>Cancel</Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* PRIVATE ENCOURAGEMENT MODAL */}
+      {encouragementPost && (
+        <PrivateEncouragement
+          postId={encouragementPost._id}
+          postAuthorName={encouragementPost.userId?.anonymousName}
+          isOwnPost={isPostOwner(encouragementPost)}
+          open={showEncouragement}
+          onClose={() => { setShowEncouragement(false); setEncouragementPost(null); }}
+        />
+      )}
     </div>
   );
 };

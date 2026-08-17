@@ -8,19 +8,26 @@ const messageSchema = new mongoose.Schema({
   },
   receiver: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    ref: 'User'
   },
   content: {
     type: String,
     required: true,
     trim: true
   },
+  chat: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Chat'
+  },
+  replyTo: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Message',
+    default: null
+  },
   read: {
     type: Boolean,
     default: false
   },
-  // In models/Message.js - add this to your schema
   readBy: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
@@ -29,13 +36,13 @@ const messageSchema = new mongoose.Schema({
     type: Date
   },
   timestamp: {
-  type: Date,
-  default: Date.now
+    type: Date,
+    default: Date.now
   }
-});
+}, { timestamps: true });
 
-// Create indexes for better performance
 messageSchema.index({ sender: 1, receiver: 1 });
+messageSchema.index({ chat: 1, timestamp: -1 });
 messageSchema.index({ timestamp: -1 });
 
 module.exports = mongoose.model('Message', messageSchema);
