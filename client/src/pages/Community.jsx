@@ -1,5 +1,5 @@
 // src/pages/Community.jsx
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { useAuth } from '../hooks/useAuth';
@@ -7,6 +7,8 @@ import NewPost from '../components/NewPost';
 import CommentSection from '../components/CommentSection';
 import SupportReactions from '../components/SupportReactions';
 import PrivateEncouragement from '../components/PrivateEncouragement';
+import EmojiPicker from '../components/EmojiPicker';
+import Navbar from '../components/Navbar';
 import { 
   Loader2, Users, Trash2, Edit,
   Mail
@@ -29,6 +31,20 @@ const Community = () => {
   const [joiningGroup, setJoiningGroup] = useState(null);
   const [editingPostId, setEditingPostId] = useState(null);
   const [editContent, setEditContent] = useState('');
+  const editTextareaRef = useRef(null);
+
+  const insertEmoji = (emoji) => {
+    const el = editTextareaRef.current;
+    if (el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const newVal = editContent.slice(0, start) + emoji + editContent.slice(end);
+      setEditContent(newVal);
+      setTimeout(() => { el.selectionStart = el.selectionEnd = start + emoji.length; el.focus(); }, 0);
+    } else {
+      setEditContent((c) => c + emoji);
+    }
+  };
 
   // -------------------------
   // Backend Connection Check
@@ -182,7 +198,9 @@ const Community = () => {
   if (!user) return <Button onClick={() => navigate('/login')}>Go to Login</Button>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-[#f8fafc]">
+      <Navbar activePage="community" />
+      <div className="pt-20">
       {/* TAB NAV */}
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         <div className="flex justify-center gap-3">
@@ -238,14 +256,19 @@ const Community = () => {
                         </p>
                         {editingPostId === post._id ? (
                           <div className="space-y-2">
-                            <textarea
-                              value={editContent}
-                              onChange={(e) => setEditContent(e.target.value)}
-                              className="w-full p-2 border border-purple-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-purple-200"
-                              rows={3}
-                              maxLength={1000}
-                              autoFocus
-                            />
+                          <textarea
+                            ref={editTextareaRef}
+                            value={editContent}
+                            onChange={(e) => setEditContent(e.target.value)}
+                            className="w-full p-2 border border-purple-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-purple-200"
+                            rows={3}
+                            maxLength={1000}
+                            autoFocus
+                          />
+                          <div className="flex items-center gap-2">
+                            <EmojiPicker onSelect={insertEmoji} />
+                            <span className="text-xs text-gray-400">{editContent.length}/1000</span>
+                          </div>
                             <div className="flex gap-2">
                               <button
                                 onClick={() => handleEditPost(post._id)}
@@ -389,6 +412,7 @@ const Community = () => {
           onClose={() => { setShowEncouragement(false); setEncouragementPost(null); }}
         />
       )}
+      </div>
     </div>
   );
 };

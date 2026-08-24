@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
@@ -8,8 +8,11 @@ import { Button } from '../components/ui/button';
 import { useAuth } from '../hooks/useAuth';
 import { Smile, Meh, Frown, PlusCircle, Heart, Calendar as CalendarIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
-import axios from 'axios';
+import { api } from '../integrations/api';
 import { toast } from 'sonner';
+import EmojiPicker from '../components/EmojiPicker';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 const moodOptions = [
   { value: 'happy', icon: Smile, label: 'Happy', color: 'text-green-500', bgColor: 'bg-green-100' },
@@ -25,6 +28,20 @@ const MoodTracker = () => {
   const [moods, setMoods] = useState({});
   const [selectedMood, setSelectedMood] = useState(null);
   const [note, setNote] = useState('');
+  const noteTextareaRef = useRef(null);
+
+  const insertEmoji = (emoji) => {
+    const el = noteTextareaRef.current;
+    if (el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const newVal = note.slice(0, start) + emoji + note.slice(end);
+      setNote(newVal);
+      setTimeout(() => { el.selectionStart = el.selectionEnd = start + emoji.length; el.focus(); }, 0);
+    } else {
+      setNote((c) => c + emoji);
+    }
+  };
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -32,28 +49,27 @@ const MoodTracker = () => {
     }
   }, [user, authLoading, navigate]);
 
-  // Fetch moods from backend on mount
+  // Fetch moods from backend on mount, seeded from localStorage
   useEffect(() => {
     if (!user) return;
 
     const fetchMoods = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        const res = await axios.get('http://localhost:5000/api/moods', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+      // Start with whatever is in localStorage so the calendar isn't blank
+      const local = localStorage.getItem('mindcare_moods');
+      if (local) {
+        try { setMoods(JSON.parse(local)); } catch { /* ignore */ }
+      }
 
-        // Convert array of moods into object keyed by date
+      try {
+        const res = await api.get('/moods');
         const moodsObj = {};
-        res.data.data.forEach((m) => {
+        (res.data.data || []).forEach((m) => {
           moodsObj[m.date] = { mood: m.mood, note: m.note };
         });
-
         setMoods(moodsObj);
+        localStorage.setItem('mindcare_moods', JSON.stringify(moodsObj));
       } catch (error) {
         console.error('Failed to fetch moods:', error);
-        // Continue with empty moods for demo
-        setMoods({});
       }
     };
 
@@ -63,10 +79,17 @@ const MoodTracker = () => {
   const handleMoodSubmit = async () => {
     if (!selectedMood) return;
 
-    const dateString = format(date, 'yyyy-MM-dd');
-
     try {
-      // For demo purposes, save to localStorage
+      const dateString = format(date, 'yyyy-MM-dd');
+
+      // Persist to backend
+      try {
+        await api.post('/moods', { mood: selectedMood, note, date: dateString });
+      } catch {
+        // fall through — localStorage is always saved below
+      }
+
+      // Always keep a local copy so the calendar renders immediately
       const newMoods = {
         ...moods,
         [dateString]: { mood: selectedMood, note }
@@ -105,8 +128,9 @@ const MoodTracker = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
-      <div className="container mx-auto max-w-6xl">
+    <div className="min-h-screen bg-[#f8fafc]">
+      <Navbar activePage="mood tracker" />
+      <div className="container mx-auto max-w-6xl pt-24 px-4 pb-12">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-3 mb-4">
@@ -161,20 +185,25 @@ const MoodTracker = () => {
                 selected={date}
                 onSelect={setDate}
                 className="rounded-md border-0"
-                modifiers={{
-                  mood: (day) => getDayMood(day),
-                }}
-                modifiersClassNames={{
-                  mood: "relative after:absolute after:bottom-1 after:left-1/2 after:transform after:-translate-x-1/2 after:w-2 after:h-2 after:rounded-full",
-                }}
-                modifiersStyles={{
-                  mood: (day) => {
-                    const mood = getDayMood(day);
+                components={{
+                  DayButton: ({ day, ...props }) => {
+                    const mood = getDayMood(day.date);
                     const moodOption = moodOptions.find(m => m.value === mood);
-                    return {
-                      after: { backgroundColor: moodOption?.color.replace('text-', '') === 'green-500' ? '#10B981' : 
-                              moodOption?.color.replace('text-', '') === 'yellow-500' ? '#F59E0B' : '#3B82F6' }
-                    };
+                    const dotColor = mood === 'happy' ? '#10B981'
+                      : mood === 'neutral' ? '#F59E0B'
+                      : mood === 'sad' ? '#3B82F6'
+                      : null;
+                    return (
+                      <button {...props}>
+                        {props.children}
+                        {dotColor && (
+                          <span
+                            className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                            style={{ backgroundColor: dotColor }}
+                          />
+                        )}
+                      </button>
+                    );
                   }
                 }}
               />
@@ -222,11 +251,15 @@ const MoodTracker = () => {
                           Notes (optional)
                         </label>
                         <textarea
+                          ref={noteTextareaRef}
                           className="w-full min-h-[100px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           placeholder="What's on your mind today?"
                           value={note}
                           onChange={(e) => setNote(e.target.value)}
                         />
+                        <div className="flex items-center gap-2">
+                          <EmojiPicker onSelect={insertEmoji} />
+                        </div>
                       </div>
                       <Button 
                         className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
@@ -281,6 +314,7 @@ const MoodTracker = () => {
           </Card>
         </div>
       </div>
+      <Footer />
     </div>
   );
 };

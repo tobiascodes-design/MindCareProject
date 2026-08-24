@@ -22,6 +22,7 @@ const articleRoutes = require('./routes/articleRoutes');
 const aiChatRoutes = require('./routes/aiChat');
 const commentRoutes = require('./routes/commentRoutes');
 const encouragementRoutes = require('./routes/encouragementRoutes');
+const moodRoutes = require('./routes/moodRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -44,6 +45,7 @@ app.use('/api/articles', articleRoutes);
 app.use('/api/ai', aiChatRoutes);
 app.use('/api/comments', commentRoutes);
 app.use('/api/encouragement', encouragementRoutes);
+app.use('/api/moods', moodRoutes);
 
 // Basic health check route
 app.get('/api/health', (_req, res) => {

@@ -1,468 +1,537 @@
-// server/seed/seedArticles.js
 const mongoose = require('mongoose');
-require('dotenv').config();
+const { MONGODB_URI } = require('../config/dotenv.config');
 const Article = require('../models/Article');
 
-const MONGO_URI = process.env.MONGODB_URI;
-
-if (!MONGO_URI) {
-  console.error('❌ MONGODB_URI is not set in .env');
-  process.exit(1);
-}
-
-// A small library of realistic, supportive articles
-const REAL_ARTICLES = [
+const articles = [
   {
-    title: 'What Is Anxiety and When Should You Worry?',
+    title: 'Understanding Anxiety: What Your Brain Is Trying to Tell You',
+    content: `Anxiety is one of the most common mental health experiences, yet it remains widely misunderstood. At its core, anxiety is your brain's alarm system — it evolved to keep you safe from danger. But sometimes that alarm goes off when there's no real threat, and that can feel overwhelming.
+
+**What happens in your brain during anxiety?**
+
+When you feel anxious, your amygdala — the brain's threat detection center — activates your fight-or-flight response. This triggers a cascade of physical symptoms: racing heart, shallow breathing, sweating, and muscle tension. These sensations are uncomfortable but not dangerous.
+
+**Common types of anxiety include:**
+
+• Generalized Anxiety Disorder (GAD) — persistent, excessive worry about everyday things
+• Social Anxiety — intense fear of being judged or embarrassed in social situations
+• Panic Disorder — sudden, intense episodes of fear accompanied by physical symptoms
+• Specific Phobias — intense fear triggered by particular objects or situations
+
+**What helps:**
+
+1. Grounding techniques — The 5-4-3-2-1 method (identify 5 things you see, 4 you hear, 3 you touch, 2 you smell, 1 you taste) can bring you back to the present moment.
+2. Box breathing — Inhale for 4 counts, hold for 4, exhale for 4, hold for 4. Repeat.
+3. Challenge your thoughts — Ask yourself: "Is this worry based on facts or feelings?"
+4. Limit caffeine and alcohol — Both can worsen anxiety symptoms.
+5. Movement — Even a 10-minute walk can reduce cortisol levels.
+
+Remember: anxiety is not a character flaw. It's a treatable condition, and seeking help is a sign of strength, not weakness.`,
     category: 'anxiety',
-    tags: ['anxiety', 'mental-health', 'coping'],
-    excerpt:
-      'Learn the difference between everyday worry and an anxiety disorder, and what you can do when your thoughts feel out of control.',
-    featuredImage:
-      'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=800',
-    content: `
-**This article is for education and support only. It is not a diagnosis and not a substitute for professional care.**
-
-Everyone feels anxious sometimes — before an exam, a job interview, or a difficult conversation. This kind of anxiety can actually be helpful because it prepares your body to respond to challenges.
-
-However, anxiety becomes a problem when:
-- It shows up **very often**, even when there is no clear danger.
-- It makes it hard to **sleep**, **concentrate**, or **enjoy** things you used to like.
-- You start avoiding people, places, or situations out of fear.
-- Your body feels on edge most of the time (heart racing, sweaty hands, restlessness).
-
-### Practical steps you can try
-
-1. **Name what you’re feeling.**  
-   Instead of “I’m going crazy,” try: “I’m noticing anxious thoughts right now.” Naming the feeling can reduce its power.
-
-2. **Slow your breathing.**  
-   - Inhale through your nose for 4 seconds  
-   - Hold for 4 seconds  
-   - Exhale slowly through your mouth for 6–8 seconds  
-   Repeat this 5–10 times. Your nervous system responds directly to your breathing.
-
-3. **Ground yourself in the present.**  
-   Try the 5–4–3–2–1 method:  
-   - 5 things you can see  
-   - 4 things you can feel  
-   - 3 things you can hear  
-   - 2 things you can smell  
-   - 1 thing you can taste  
-
-4. **Limit your worry window.**  
-   If you tend to overthink, give yourself a “worry window” — for example, 15 minutes in the evening to write out your worries and possible solutions. Outside that window, gently remind yourself: “I’ll come back to this later.”
-
-### When to seek professional help
-
-Please reach out to a mental health professional, doctor, or trusted adult if:
-- Your anxiety makes it hard to go to school, work, or leave the house.
-- You experience frequent panic attacks.
-- You use alcohol, drugs, or self-harm to cope with anxiety.
-- You have thoughts like “Life would be easier if I wasn’t here.”
-
-You are not weak or broken for feeling anxious. Anxiety is common, **treatable**, and you deserve support.
-    `.trim()
+    tags: ['anxiety', 'mental-health', 'coping', 'grounding'],
+    excerpt: 'Anxiety is your brain\'s alarm system — learn why it happens and practical steps to manage it.',
+    isFeatured: true,
+    isPublished: true,
+    readingTime: 4,
   },
   {
-    title: 'Building a Simple Self-Care Routine You Can Actually Stick To',
+    title: 'The Science of Self-Care: Why Rest Is Not Lazy',
+    content: `In a culture that glorifies busyness, rest can feel like a radical act. But science tells us that rest is not a luxury — it's a biological necessity.
+
+**Why your brain needs rest:**
+
+Your brain consumes about 20% of your body's energy, despite being only 2% of your body weight. When you rest, your brain activates the Default Mode Network (DMN), which is responsible for:
+- Processing emotions
+- Consolidating memories
+- Creativity and problem-solving
+- Self-reflection
+
+Without adequate rest, your DMN can't function properly, leading to irritability, poor decision-making, and emotional reactivity.
+
+**Types of rest you need:**
+
+1. **Physical rest** — Sleep (7-9 hours for adults) and naps
+2. **Mental rest** — Taking breaks from screens, decision-making, and information intake
+3. **Emotional rest** — Space to feel your feelings without performing for others
+4. **Social rest** — Time alone if you're an introvert, or meaningful connection if you're lonely
+5. **Sensory rest** — Reducing noise, light, and stimulation
+6. **Creative rest** — Engaging with beauty, nature, or art without producing anything
+7. **Spiritual rest** — Connecting with something larger than yourself
+
+**How to start a rest practice:**
+
+• Schedule rest like you schedule meetings
+• Start with 15 minutes of "doing nothing" per day
+• Turn off notifications during rest periods
+• Practice saying "no" to obligations that drain you
+• Remember: rest is productive — your body is rebuilding
+
+Self-care isn't face masks and bubble baths (though those can be nice). It's the consistent practice of meeting your own needs so you can show up fully for the things that matter.`,
     category: 'self-care',
-    tags: ['self-care', 'daily-routine', 'wellness'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1507537297725-24a1c029d3ca?w=800',
-    excerpt:
-      'Self-care is not selfish or fancy. It’s about small, consistent habits that help your mind and body recharge.',
-    content: `
-**Self-care is not selfish. It is maintenance.** You don’t wait for your phone battery to hit 0% before you look for a charger — your mind and body are the same.
-
-The problem is that many people imagine self-care as expensive spa days or long vacations. In reality, the most powerful self-care habits are simple, repeatable things you can do on ordinary days.
-
-### Step 1: Check the basics
-
-Before anything else, ask:
-- Am I sleeping at least 6–8 hours most nights?
-- Have I eaten something with actual nutrients today?
-- Have I drunk enough water?
-- Have I moved my body, even a little?
-
-You don’t have to “perfect” all of these, but improving even one will support your mental health.
-
-### Step 2: Choose one small habit in each area
-
-Try picking **one** habit from each category:
-
-- **Body:** Stretch for 3 minutes after you wake up.
-- **Mind:** Spend 5 minutes breathing or journaling about how your day went.
-- **Connection:** Send one honest message to a friend or family member (“Hey, I’ve been feeling…“).
-- **Joy:** Do one tiny thing that you enjoy (music, drawing, walking, sunlight).
-
-Keep it small enough that your brain can’t say, “This is too much.”
-
-### Step 3: Remove guilt
-
-You are not lazy for needing rest. You are a human being with limits.
-
-Instead of “I did nothing today,” try:
-- “My body needed rest today.”  
-- “I am allowed to recover.”  
-
-### When to ask for more help
-
-If you feel exhausted no matter what you do, or self-care feels impossible because of sadness, anxiety, or stress, consider talking to:
-- A counselor
-- A trusted teacher, mentor, or community leader
-- A doctor or mental health professional
-
-Self-care is easier when you are not carrying everything alone.
-    `.trim()
+    tags: ['self-care', 'rest', 'burnout', 'wellness'],
+    isFeatured: true,
+    isPublished: true,
+    readingTime: 5,
   },
   {
-    title: 'Understanding Depression: Why You’re Not Just “Being Dramatic”',
-    category: 'depression',
-    tags: ['depression', 'mood', 'mental-health'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1502784444185-efb1e1c4b414?w=800',
-    excerpt:
-      'Depression is more than sadness. It can affect your sleep, energy, motivation, and sense of hope—but it is treatable.',
-    content: `
-Many people grow up hearing “just be positive,” “other people have it worse,” or “you’re overreacting.”  
-These messages can make it hard to recognize when you’re actually dealing with **depression**.
+    title: 'Depression Is Not Sadness: Understanding the Difference',
+    content: `One of the biggest misconceptions about depression is that it's just "being really sad." In reality, depression is a complex medical condition that affects how you think, feel, and function.
 
-Depression can look like:
-- Feeling empty, numb, or hopeless most days
-- Losing interest in activities you used to enjoy
-- Sleeping too much or too little
-- Eating much more or much less than usual
-- Moving and thinking more slowly, or feeling restless inside
-- Having thoughts that life isn’t worth living
+**What depression actually feels like:**
 
-### Things that might help, step by step
+Many people with depression describe it not as sadness, but as numbness — a flat, grey emptiness where colors used to be. Common experiences include:
 
-1. **Remove the shame.**  
-   Depression is not a personal failure. It is influenced by biology, life experiences, stress, and environment.
+• Loss of interest in things you used to enjoy
+• Difficulty concentrating or making decisions
+• Changes in sleep (too much or too little)
+• Changes in appetite (eating much more or much less)
+• Fatigue that sleep doesn't fix
+• Feelings of worthlessness or excessive guilt
+• Withdrawal from friends and activities
+• Physical aches without a clear cause
+• In severe cases, thoughts of death or suicide
 
-2. **Create a tiny daily goal.**  
-   On heavy days, your goal might be:
-   - “Get out of bed once and sit by the window”
-   - “Take a shower”
-   - “Reply to one message”
-   Small actions are still progress.
+**What causes depression:**
 
-3. **Write your thoughts, then challenge them gently.**  
-   If you notice thoughts like “I am useless,” ask:
-   - What evidence supports this thought?
-   - What evidence goes against it?
-   - If a friend felt this way, what would I tell them?
+Depression is rarely caused by a single factor. It usually results from a combination of:
+- Genetics — having a family member with depression increases your risk
+- Brain chemistry — imbalances in neurotransmitters like serotonin, dopamine, and norepinephrine
+- Life events — trauma, loss, major changes, or chronic stress
+- Medical conditions — thyroid disorders, chronic pain, and certain medications
+- Social factors — isolation, poverty, and discrimination
 
-4. **Stay connected, even a little.**  
-   Depression tries to isolate you. Even one honest message like “I’m not doing well, but I didn’t want to disappear” can keep a door open.
+**Treatment works:**
 
-### When to seek urgent help
+The good news is that depression is highly treatable. Options include:
+1. **Therapy** — CBT, DBT, and other evidence-based approaches
+2. **Medication** — Antidepressants can help rebalance brain chemistry
+3. **Lifestyle changes** — Exercise, sleep hygiene, and social connection
+4. **Combination** — Often the most effective approach
 
-If you notice:
-- You don’t see a future for yourself
-- You are thinking about death, self-harm, or suicide
-- You have a plan or feel close to acting on these thoughts
-
-Please reach out **immediately** to:
-- A crisis line, emergency service, or local hospital
-- A trusted adult, friend, or family member
-- A mental health professional
-
-You are not a burden for needing help. Your life has value even on days your brain can’t feel it.
-    `.trim()
+If you think you might be experiencing depression, please reach out to a healthcare provider. You don't have to figure this out alone.`,
+    category: 'mental-health',
+    tags: ['depression', 'mental-health', 'awareness', 'treatment'],
+    isFeatured: true,
+    isPublished: true,
+    readingTime: 5,
   },
   {
-    title: 'A Gentle Introduction to Mindfulness (No, You Don’t Have to Empty Your Mind)',
+    title: 'Mindfulness for Beginners: Start with Just One Breath',
+    content: `Mindfulness has gotten a lot of attention in recent years, and for good reason — research shows it can reduce stress, improve focus, and even change the structure of your brain. But if you've never tried it, the concept can feel intimidating.
+
+**What is mindfulness?**
+
+Mindfulness is simply paying attention to the present moment, on purpose, without judgment. That's it. It's not about clearing your mind or achieving some special state. It's about noticing what's happening right now.
+
+**A simple breathing exercise:**
+
+1. Sit or lie down comfortably
+2. Close your eyes or soften your gaze
+3. Take a normal breath in through your nose
+4. Exhale slowly through your mouth
+5. Notice the sensation of the air entering and leaving your body
+6. When your mind wanders (it will), gently bring your attention back to your breath
+7. Do this for 2-5 minutes
+
+That's mindfulness. The magic isn't in the breathing — it's in the moment you notice your mind has wandered and you bring it back. That's like a bicep curl for your brain.
+
+**Benefits backed by research:**
+
+• Reduced cortisol (stress hormone) levels
+• Improved attention and concentration
+• Better emotional regulation
+• Reduced symptoms of anxiety and depression
+• Improved sleep quality
+• Lower blood pressure
+
+**Tips for building a practice:**
+
+• Start with just 2 minutes a day
+• Anchor it to an existing habit (e.g., right after brushing your teeth)
+• Use guided meditations if silence is hard (apps like Insight Timer have free ones)
+• Be kind to yourself — there's no "bad" meditation
+• Consistency matters more than duration
+
+Mindfulness is a skill, and like any skill, it gets easier with practice.`,
     category: 'mindfulness',
-    tags: ['mindfulness', 'meditation', 'grounding'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800',
-    excerpt:
-      'Mindfulness is about paying kind attention to the present moment, not about having “perfect” thoughts.',
-    content: `
-Mindfulness has become a popular word, but many people misunderstand it.  
-You do **not** have to sit perfectly still, think of nothing, or become a spiritual master.
-
-At its core, mindfulness is:
-> Paying gentle, non-judgmental attention to what is happening right now.
-
-### A 2-minute breathing practice
-
-1. Sit or lie down comfortably.
-2. Place a hand on your chest or belly.
-3. Breathe in through your nose and notice the air moving in.
-4. Breathe out slowly through your mouth.
-5. When your mind wanders (and it will), gently say “thinking” in your head and bring your focus back to the breath.
-
-You cannot “fail” at this. The practice is the returning, not staying perfectly focused.
-
-### Everyday mindfulness ideas
-
-- **Mindful shower:** Notice the temperature of the water, the smell of the soap, the feeling of water on your skin.
-- **Mindful walking:** Feel your feet touching the ground with each step. Notice the sounds and colors around you.
-- **Mindful eating:** For the first two bites of your meal, really pay attention to the taste and texture before scrolling your phone.
-
-### Why mindfulness can help
-
-Regular mindfulness practice can:
-- Reduce stress and anxiety
-- Improve focus
-- Help you respond to emotions instead of reacting instantly
-
-It is not a magic cure, but it is a skill. The more you practice, the more available it becomes when life feels intense.
-    `.trim()
+    tags: ['mindfulness', 'meditation', 'stress', 'beginners'],
+    isPublished: true,
+    readingTime: 4,
   },
   {
-    title: 'Managing Stress When Life Feels Like Too Much',
-    category: 'stress-management',
-    tags: ['stress', 'burnout', 'coping'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1508780709619-79562169bc64?w=800',
-    excerpt:
-      'Stress is a normal part of life, but chronic stress can wear you down. Learn simple ways to reduce pressure and protect your mental health.',
-    content: `
-Some stress is normal — deadlines, responsibilities, and changes all create pressure.  
-But when stress never seems to stop, your body and mind can begin to struggle.
+    title: 'Setting Healthy Boundaries Without the Guilt',
+    content: `If you struggle with setting boundaries, you're not alone. Many people — especially those who grew up in environments where their needs were minimized — find it incredibly difficult to say "no" without feeling guilty.
 
-Signs of chronic stress include:
-- Constant tiredness or headaches
-- Irritability or frequent anger
-- Trouble sleeping or relaxing
-- Feeling “on edge” all the time
-- Getting sick more often
+**What are boundaries?**
 
-### 4 practical steps to manage stress
+Boundaries are the limits and rules you set for yourself within relationships. They define what you're comfortable with and how you want to be treated. They're not about controlling others — they're about protecting your own well-being.
 
-1. **Do a brain dump.**  
-   Take 5–10 minutes to write down everything that’s worrying you. Don’t organize it; just get it out of your head.
+**Types of boundaries:**
 
-2. **Sort into three lists:**
-   - Things I can control
-   - Things I can influence
-   - Things I cannot control
+• **Emotional boundaries** — Protecting your feelings and mental health
+• **Time boundaries** — Protecting how you spend your time
+• **Physical boundaries** — Protecting your personal space and body
+• **Digital boundaries** — Managing technology use and online interactions
+• **Material boundaries** — Protecting your possessions and finances
 
-   Focus your energy on the first two. For the third list, practice letting go and reminding yourself: “This is bigger than me, and that’s okay.”
+**Why boundaries feel hard:**
 
-3. **Break tasks into tiny pieces.**  
-   Instead of “finish project,” try:
-   - Open the document
-   - Write one paragraph
-   - Ask one question for clarification
+1. Fear of rejection or abandonment
+2. Guilt from putting yourself first
+3. People-pleasing patterns learned in childhood
+4. Confusing boundaries with being "selfish"
+5. Lack of practice — if you've never set boundaries, the skill feels foreign
 
-4. **Schedule recovery, not just work.**  
-   Add short breaks, movement, or enjoyable activities into your day like they are appointments.
+**How to start:**
 
-### Who can help?
+• Begin small — practice with low-stakes situations first
+• Use "I" statements: "I need some quiet time after work" instead of "You're too loud"
+• You don't need to justify your boundaries — "No" is a complete sentence
+• Expect pushback — people who benefited from your lack of boundaries may not like the change
+• Remember: boundaries aren't punishments — they're acts of self-respect
 
-- A trusted friend or family member
-- A mentor, teacher, or community leader
-- A counselor or therapist
+**A reframe that helps:**
 
-You do not have to carry every stress alone. Sharing the load is a strength, not a weakness.
-    `.trim()
-  },
-  {
-    title: 'Improving Your Sleep to Support Your Mental Health',
-    category: 'sleep',
-    tags: ['sleep', 'habits', 'well-being'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=800',
-    excerpt:
-      'Good sleep is not a luxury — it is a basic need. Small changes to your routine can improve both sleep and mood.',
-    content: `
-Poor sleep can make anxiety worse, lower your mood, and make it hard to focus.  
-The good news is that even small changes to your habits can make a difference.
+You're not building walls — you're installing gates. You get to choose who enters, when, and under what conditions. That's not selfish. That's healthy.
 
-### Sleep tips you can try
-
-1. **Create a wind-down routine.**  
-   20–30 minutes before bed:
-   - Dim the lights
-   - Put your phone away if possible
-   - Do something calming (reading, stretching, quiet music)
-
-2. **Keep a consistent sleep schedule.**  
-   Try to go to bed and wake up at around the same time every day, even on weekends. Your body loves rhythm.
-
-3. **Watch caffeine and screens.**  
-   - Avoid caffeine 6 hours before bedtime if you can.
-   - Screens and bright light can trick your brain into thinking it’s daytime.
-
-4. **Don’t fight the bed.**  
-   If you can’t sleep after 20–30 minutes, get up and do something gentle in another room (read, stretch, breathe) until you feel sleepy again, then return to bed.
-
-### When to talk to someone
-
-If sleep problems:
-- Continue for several weeks
-- Affect school, work, or relationships
-- Come with loud snoring, gasping, or breathing stops
-
-talk to a doctor or mental health professional. Sleep is a foundation; you deserve support in getting it back.
-    `.trim()
-  },
-  {
-    title: 'How to Support a Friend Who Is Struggling Emotionally',
+The people who matter will respect your boundaries. The people who don't are exactly the ones you need them for.`,
     category: 'relationships',
-    tags: ['relationships', 'support', 'communication'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800',
-    excerpt:
-      'You don’t have to “fix” your friend to be helpful. Often, your presence and listening ear are more powerful than advice.',
-    content: `
-Watching someone you care about struggle is hard. You might feel helpless, scared of saying the wrong thing, or responsible for making them feel better.
-
-The truth is: you are not a therapist, and you don’t have to be. But you **can** be a supportive, caring presence.
-
-### What you *can* do
-
-1. **Start the conversation gently.**  
-   - “I’ve noticed you seem quieter than usual. How have you been feeling?”
-   - “I care about you and wanted to check in.”
-
-2. **Listen more than you talk.**  
-   You don’t need perfect advice. Try:
-   - “That sounds really heavy.”
-   - “Thank you for trusting me with this.”
-   - “I’m glad you told me.”
-
-3. **Validate their feelings.**  
-   Avoid phrases like “it’s not that bad” or “others have it worse.”  
-   Instead try: “It makes sense you feel this way after everything you’ve been through.”
-
-4. **Encourage, don’t force, extra help.**  
-   You can say:
-   - “Have you thought about talking to a counselor or someone you trust about this?”
-   - “Would it help if I went with you or helped you find resources?”
-
-### Important boundaries
-
-You are not responsible for:
-- Solving all of your friend’s problems
-- Being available 24/7
-- Sacrificing your own mental health
-
-If you feel overwhelmed by what your friend shares, it is okay (and wise) to reach out to a trusted adult, counselor, or professional for guidance — especially if you’re worried about their safety.
-    `.trim()
+    tags: ['boundaries', 'relationships', 'self-care', 'communication'],
+    isPublished: true,
+    readingTime: 4,
   },
   {
-    title: 'Productivity Without Burning Out: Working With Your Brain, Not Against It',
-    category: 'productivity',
-    tags: ['productivity', 'habits', 'stress'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800',
-    excerpt:
-      'You don’t have to be busy all the time to be valuable. Learn how to get things done without destroying your mental health.',
-    content: `
-Many people believe productivity is about doing as much as possible all the time.  
-In reality, **sustainable** productivity is about working in a way that your brain and body can handle long-term.
+    title: 'Sleep and Mental Health: The Connection You Can\'t Ignore',
+    content: `Sleep isn't just "downtime" for your body — it's when your brain does its most critical maintenance work. And when sleep suffers, mental health almost always follows.
 
-### Try the “focus, then rest” cycle
+**The bidirectional relationship:**
 
-Instead of forcing yourself to work for hours, try:
-- 25 minutes of focused work
-- 5-minute break
+Poor sleep can cause mental health problems, and mental health problems can cause poor sleep. It's a vicious cycle:
 
-After 3–4 rounds, take a longer 15–30 minute break.  
-During breaks, avoid scrolling endlessly — stretch, walk, or drink water instead.
+• Anxiety makes it hard to fall asleep (racing thoughts)
+• Depression can cause either insomnia or oversleeping
+• Sleep deprivation increases anxiety by up to 30%
+• Chronic sleep loss is a significant risk factor for developing depression
 
-### Prioritize, don’t just list
+**What happens when you sleep:**
 
-Instead of writing a huge to-do list, ask:
-- What are the **1–3 most important tasks** today?
-- What is the **smallest next action** I can take?
+During sleep, your brain:
+1. Consolidates memories from the day
+2. Processes emotional experiences
+3. Flushes out toxic waste products (via the glymphatic system)
+4. Rebalances neurotransmitters and hormones
+5. Repairs neural pathways
 
-For example:
-- Instead of “write the assignment,” try “open the document and write one paragraph.”
+Without enough sleep, none of these processes work optimally.
 
-### Be kind to yourself on low days
+**Sleep hygiene basics:**
 
-Your worth is not the same as your productivity.  
-Even if you only complete one small task, that still counts.
+• Keep a consistent sleep schedule (even on weekends)
+• Create a cool, dark, quiet sleeping environment
+• Avoid screens for 30-60 minutes before bed
+• Limit caffeine after 2 PM
+• Avoid alcohol before bed (it disrupts REM sleep)
+• Get morning sunlight exposure within 30 minutes of waking
+• Use your bed only for sleep (and intimacy)
 
-If your low energy and lack of motivation last for weeks, it might be more than “laziness” — consider talking to someone about how you feel.
-    `.trim()
+**When to seek help:**
+
+If you consistently can't fall asleep within 20-30 minutes, wake up frequently during the night, or feel exhausted despite getting 7-9 hours, talk to a healthcare provider. Sleep disorders like sleep apnea, restless leg syndrome, and insomnia are treatable.
+
+Prioritizing sleep isn't indulgent — it's foundational to your mental health.`,
+    category: 'sleep',
+    tags: ['sleep', 'mental-health', 'wellness', 'insomnia'],
+    isPublished: true,
+    readingTime: 4,
   },
   {
-    title: 'General Mental Wellness: Small Things That Make a Big Difference',
+    title: 'How to Support Someone with a Mental Health Condition',
+    content: `When someone you care about is struggling with their mental health, it's natural to want to help. But knowing what to say — and what not to say — can feel overwhelming.
+
+**What helps:**
+
+1. **Listen without fixing.** Sometimes the most powerful thing you can do is sit with someone in their pain without trying to make it go away. Say things like: "I'm here. You don't have to go through this alone."
+
+2. **Believe them.** When someone tells you they're struggling, don't minimize it. Avoid: "But you have so much to be grateful for" or "It's not that bad."
+
+3. **Educate yourself.** Learn about their condition. Understanding what they're going through — not just sympathizing — makes you a more effective support person.
+
+4. **Offer specific help.** "Let me know if you need anything" puts the burden on them. Instead try: "Can I bring you dinner Tuesday?" or "Want me to sit with you while you call the therapist?"
+
+5. **Check in regularly.** Mental health struggles are often invisible and ongoing. A simple "thinking of you" text can mean the world.
+
+6. **Respect their pace.** Recovery isn't linear. Don't express frustration if they seem to be "going backwards."
+
+**What not to say:**
+
+• "Just think positive" — Positive thinking doesn't cure clinical conditions
+• "Everyone gets sad sometimes" — This minimizes their experience
+• "Have you tried exercising/eating better/going outside?" — Unsolicited advice feels dismissive
+• "You don't look sick" — Mental illness is often invisible
+• "I know exactly how you feel" — You probably don't, and that's okay
+
+**Take care of yourself too:**
+
+Supporting someone with a mental health condition can be emotionally draining. Make sure you:
+• Maintain your own boundaries
+• Keep up with your own self-care
+• Seek support for yourself if needed
+• Accept that you can't fix their problem — and that's not your job
+
+You don't need to be a therapist. You just need to be present.`,
+    category: 'relationships',
+    tags: ['support', 'relationships', 'mental-health', 'communication'],
+    isPublished: true,
+    readingTime: 4,
+  },
+  {
+    title: 'The Power of Journaling: Write Your Way to Better Mental Health',
+    content: `Journaling is one of the most accessible, evidence-based tools for improving mental health. It requires no special equipment, no appointment, and no experience — just a willingness to put your thoughts on paper.
+
+**How journaling helps:**
+
+Research from the University of Texas found that expressive writing can:
+• Reduce symptoms of anxiety and depression
+• Improve working memory
+• Strengthen immune function
+• Help process traumatic experiences
+• Reduce stress hormones
+• Improve sleep quality
+
+When you write down your thoughts, you externalize them. Instead of swirling around in your head, they become tangible and examineable. This creates distance between you and your thoughts, which reduces their power over you.
+
+**Journaling techniques:**
+
+1. **Stream of consciousness** — Write whatever comes to mind for 10-15 minutes without stopping. Don't worry about grammar, spelling, or making sense.
+
+2. **Gratitude journaling** — Write 3-5 things you're grateful for each day. This rewires your brain to notice positive experiences.
+
+3. **Prompt-based journaling** — Use questions to guide your writing:
+   - What am I feeling right now?
+   - What triggered this emotion?
+   - What do I need today?
+   - What would I tell a friend in this situation?
+
+4. **Bullet journaling** — Quick, structured entries using symbols and short phrases.
+
+5. **Worry dump** — Write all your worries on paper, then close the notebook. This signals to your brain that the worries are "contained."
+
+**Tips for consistency:**
+
+• Keep your journal somewhere accessible
+• Write at the same time each day (morning or evening works best)
+• Start with just 5 minutes
+• Don't judge what you write — there's no "right" way to journal
+• If you miss a day, don't quit — just start again
+
+The blank page isn't something to fear. It's an invitation.`,
+    category: 'self-care',
+    tags: ['journaling', 'self-care', 'mental-health', 'writing'],
+    isPublished: true,
+    readingTime: 4,
+  },
+  {
+    title: 'Managing Stress: A Practical Guide for Daily Life',
+    content: `Stress is an unavoidable part of life. But there's a big difference between healthy stress (the kind that motivates you) and chronic stress (the kind that breaks you down).
+
+**The difference:**
+
+Acute stress — the kind you feel before a test or presentation — is actually helpful. It sharpens your focus and boosts performance. Chronic stress — ongoing, unrelenting pressure — damages virtually every system in your body.
+
+**Physical effects of chronic stress:**
+
+• Weakened immune system
+• Increased risk of heart disease
+• Digestive problems
+• Muscle tension and pain
+• Sleep disruption
+• Weight changes
+• Skin problems
+• Reproductive issues
+
+**Practical stress management strategies:**
+
+1. **Identify your stressors.** Write down the top 5 things causing you stress. For each one, ask: "Can I control this?" If yes, make a plan. If no, practice acceptance.
+
+2. **Move your body.** Exercise is one of the most effective stress reducers available. You don't need a gym — a 20-minute walk is enough to lower cortisol levels.
+
+3. **Practice time management.** Use the Eisenhower Matrix: urgent/important, important/not urgent, urgent/not important, neither. Focus on the first two categories.
+
+4. **Set digital boundaries.** Turn off non-essential notifications. Check email at set times. Take regular breaks from social media.
+
+5. **Build in recovery time.** Schedule downtime between demanding tasks. Think of it like interval training — the rest between sprints is what makes you stronger.
+
+6. **Connect with others.** Social support is one of the strongest buffers against stress. Even a brief, meaningful conversation can make a difference.
+
+7. **Practice saying no.** Overcommitment is a leading cause of chronic stress. Every "yes" to something unimportant is a "no" to something that matters.
+
+8. **Use the STOP technique when overwhelmed:**
+   - Stop what you're doing
+   - Take a breath
+   - Observe what you're thinking and feeling
+   - Proceed with intention
+
+Stress doesn't have to run your life. Small, consistent changes can make a big difference.`,
+    category: 'stress-management',
+    tags: ['stress', 'stress-management', 'coping', 'wellness'],
+    isPublished: true,
+    readingTime: 5,
+  },
+  {
+    title: 'Understanding Trauma: It\'s Not What Happened, It\'s What Stayed',
+    content: `Trauma isn't just about what happened to you. It's about how those experiences changed the way you see yourself, others, and the world.
+
+**What is trauma?**
+
+Trauma occurs when an experience overwhelms your ability to cope. It's not defined by the event itself, but by its impact on you. Something that's traumatic for one person might not be for another — and that's okay.
+
+**Types of trauma:**
+
+• **Acute trauma** — A single overwhelming event (accident, assault, natural disaster)
+• **Chronic trauma** — Repeated, prolonged exposure (ongoing abuse, domestic violence, war)
+• **Complex trauma** — Multiple traumatic events, often beginning in childhood
+• **Developmental trauma** — Trauma that occurs during critical developmental periods
+• **Vicarious trauma** — Trauma absorbed from hearing others' traumatic experiences
+
+**How trauma affects the brain:**
+
+Trauma physically changes the brain:
+- The amygdala (threat detection) becomes hyperactive
+- The prefrontal cortex (rational thinking) becomes underactive
+- The hippocampus (memory processing) can shrink
+
+This explains why trauma survivors often feel constantly on edge, have difficulty thinking clearly, or experience fragmented memories.
+
+**Signs you might be carrying unresolved trauma:**
+
+• Hypervigilance or feeling constantly "on alert"
+• Difficulty trusting others
+• Emotional numbness or intense mood swings
+• People-pleasing or difficulty setting boundaries
+• Physical symptoms without medical explanation
+• Nightmares or flashbacks
+• Avoidance of certain places, people, or situations
+• Feeling disconnected from your body
+
+**Healing is possible:**
+
+Trauma-informed therapies like EMDR, Somatic Experiencing, and Trauma-Focused CBT can help your brain process and integrate traumatic memories. Healing isn't about forgetting what happened — it's about reducing its grip on your present life.
+
+You are not broken. You are a person who survived something difficult. And healing isn't linear — it's a spiral, not a straight line.`,
+    category: 'mental-health',
+    tags: ['trauma', 'mental-health', 'healing', 'ptsd'],
+    isPublished: true,
+    readingTime: 5,
+  },
+  {
+    title: 'Building Resilience: Bouncing Back from Hard Times',
+    content: `Resilience isn't about being tough or never struggling. It's about having the tools and mindset to navigate difficult times and come through them — changed, but not broken.
+
+**What resilience is:**
+
+Resilience is the ability to adapt and recover from adversity, stress, or significant sources of trauma. Research shows it's not a fixed trait — it's a set of skills and habits that anyone can develop.
+
+**The four pillars of resilience:**
+
+1. **Connection** — Maintaining relationships and asking for help when you need it
+2. **Wellness** — Taking care of your physical, emotional, and mental health
+3. **Purpose** — Having meaning and direction in your life
+4. **Self-awareness** — Understanding your thoughts, emotions, and patterns
+
+**How to build resilience:**
+
+• **Cultivate optimism** — This doesn't mean ignoring problems. It means believing in your ability to handle them.
+• **Practice emotional regulation** — Learn to name your emotions. "I'm feeling overwhelmed" is more manageable than just feeling overwhelmed.
+• **Develop problem-solving skills** — Break big problems into small, actionable steps.
+• **Build a support network** — Identify 3-5 people you can turn to in difficult times.
+• **Maintain perspective** — Ask: "Will this matter in 5 years?" (Often, no.)
+• **Embrace change** — Flexibility is a cornerstone of resilience.
+• **Learn from experience** — After a difficult time, reflect: "What did I learn? What would I do differently?"
+• **Practice self-compassion** — Treat yourself with the same kindness you'd offer a friend.
+
+**The post-traumatic growth phenomenon:**
+
+Many people who go through significant adversity report positive psychological changes afterward: deeper relationships, greater appreciation for life, increased personal strength, new possibilities, and spiritual growth.
+
+Resilience doesn't mean the struggle wasn't real. It means you found a way through.`,
+    category: 'mental-health',
+    tags: ['resilience', 'mental-health', 'coping', 'growth'],
+    isPublished: true,
+    readingTime: 4,
+  },
+  {
+    title: 'Social Media and Mental Health: Finding Balance in a Digital World',
+    content: `Social media isn't inherently good or bad — but how you use it matters enormously for your mental health.
+
+**The research:**
+
+Studies show mixed results:
+• Passive scrolling (consuming without interacting) is consistently linked to worse mental health outcomes
+• Active use (messaging, commenting, creating) can have positive effects
+• Social comparison on platforms like Instagram is strongly linked to depression and anxiety
+• Excessive use (3+ hours daily) is associated with increased loneliness
+
+**How social media affects your brain:**
+
+Every like, comment, and notification triggers a small release of dopamine — the same neurotransmitter involved in gambling and other addictive behaviors. This creates a cycle: post → get validation → feel good → post again → seek more validation.
+
+Meanwhile, you're constantly comparing your behind-the-scenes with everyone else's highlight reel.
+
+**Signs your social media use might be affecting your mental health:**
+
+• You feel worse about yourself after scrolling
+• You check your phone first thing in the morning and last thing at night
+• You feel anxious when you can't access social media
+• You compare yourself to others regularly
+• You use social media to avoid difficult emotions
+• Your sleep quality has declined
+
+**Practical tips for healthier use:**
+
+1. Set time limits (most phones have built-in app timers)
+2. Unfollow accounts that make you feel inadequate
+3. Keep your phone out of the bedroom
+4. Turn off non-essential notifications
+5. Schedule specific times to check social media
+6. Practice posting authentically instead of performatively
+7. Take regular digital detoxes (even 24 hours helps)
+8. Remember: you're seeing a curated version of reality
+
+Social media is a tool. Use it intentionally, and it can enhance your life. Use it mindlessly, and it can erode it.`,
     category: 'general-wellness',
-    tags: ['wellness', 'mental-health', 'lifestyle'],
-    featuredImage:
-      'https://images.unsplash.com/photo-1509223197845-458d87318791?w=800',
-    excerpt:
-      'You don’t need a perfect life to improve your mental wellness. Tiny habits, repeated over time, can change how you feel day to day.',
-    content: `
-Mental wellness is not about being happy all the time. It’s about having tools, support, and habits that help you:
-
-- Recover from stress
-- Cope with hard emotions
-- Find meaning and connection
-
-### Four pillars of mental wellness
-
-1. **Body**  
-   - Movement (even 5–10 minutes)  
-   - Nutritious food when possible  
-   - Regular sleep  
-
-2. **Mind**  
-   - Challenging unhelpful thoughts  
-   - Learning to pause before reacting  
-   - Practicing gratitude or reflection
-
-3. **Connection**  
-   - Time with friends, family, or community
-   - Sharing honestly with people you trust
-   - Asking for help when things feel heavy
-
-4. **Meaning**  
-   - Doing things that feel important to you
-   - Contributing to something bigger than yourself
-   - Exploring your values (what truly matters to you)
-
-You don’t have to fix everything at once. Even **one small habit** from any of these areas can begin to shift your daily experience.
-    `.trim()
-  }
+    tags: ['social-media', 'digital-wellness', 'mental-health', 'technology'],
+    isPublished: true,
+    readingTime: 4,
+  },
 ];
 
-async function seedArticles() {
+const seedArticles = async () => {
   try {
-    console.log('🚀 Starting article seeding...');
-    console.log('🔗 Connecting to MongoDB...');
-    await mongoose.connect(MONGO_URI);
-    console.log('✅ Connected to MongoDB');
+    console.log('Connecting to MongoDB...');
+    await mongoose.connect(MONGODB_URI);
+    console.log('Connected to MongoDB');
 
-    console.log('🗑️  Clearing existing articles...');
+    const existingCount = await Article.countDocuments();
+    console.log(`Existing articles: ${existingCount}`);
+
+    if (existingCount > 0) {
+      console.log('Articles already exist. Skipping seed.');
+      await mongoose.disconnect();
+      return;
+    }
+
+    // Remove existing articles if any
     await Article.deleteMany({});
 
-    // Attach defaults the schema expects
-    const docs = REAL_ARTICLES.map(a => ({
-      ...a,
-      isPublished: true,
-      isFeatured: false,
-      readingTime:
-        a.readingTime ||
-        Math.max(1, Math.ceil((a.content.split(/\s+/).length || 200) / 200)),
-      publishedAt: new Date(),
-      updatedAt: new Date()
-    }));
-
-    console.log(`📝 Inserting ${docs.length} realistic articles...`);
-    const created = await Article.insertMany(docs);
-
-    console.log(`✅ Inserted ${created.length} articles.`);
-    console.log('📊 First 5 article titles:');
-    created.slice(0, 5).forEach(a => console.log(`   - ${a.title}`));
+    const seeded = await Article.insertMany(articles);
+    console.log(`Seeded ${seeded.length} articles successfully!`);
 
     await mongoose.disconnect();
-    console.log('🔌 Disconnected from MongoDB');
-    console.log('🎉 Seeding completed successfully!');
-  } catch (err) {
-    console.error('\n❌ Seeding failed:');
-    console.error(err);
+    console.log('Done.');
+  } catch (error) {
+    console.error('Error seeding articles:', error);
     process.exit(1);
   }
-}
+};
 
 seedArticles();

@@ -138,4 +138,14 @@ router.get('/profile', authMiddleware, async (req, res) => {
   }
 });
 
+// GET /api/auth/count — public user count
+router.get('/count', async (_req, res) => {
+  try {
+    const count = await User.countDocuments();
+    res.json({ success: true, count });
+  } catch (error) {
+    res.status(500).json({ success: false, count: 0 });
+  }
+});
+
 module.exports = router;

@@ -1,11 +1,26 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent } from './ui/card';
 import { Textarea } from './ui/textarea';
 import { Send } from 'lucide-react';
+import EmojiPicker from './EmojiPicker';
 
 const NewPost = ({ onPostCreated }) => {
   const [content, setContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const textareaRef = useRef(null);
+
+  const insertEmoji = (emoji) => {
+    const el = textareaRef.current;
+    if (el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const newVal = content.slice(0, start) + emoji + content.slice(end);
+      setContent(newVal);
+      setTimeout(() => { el.selectionStart = el.selectionEnd = start + emoji.length; el.focus(); }, 0);
+    } else {
+      setContent((c) => c + emoji);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!content.trim() || isSubmitting) return;
@@ -33,6 +48,7 @@ const NewPost = ({ onPostCreated }) => {
       <CardContent className="pt-6">
         <div className="space-y-2">
           <Textarea
+            ref={textareaRef}
             placeholder="Share your thoughts anonymously..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -41,7 +57,10 @@ const NewPost = ({ onPostCreated }) => {
             maxLength={500}
           />
           <div className="flex justify-between items-center">
-            <span className="text-xs text-muted-foreground">{content.length}/500</span>
+            <div className="flex items-center gap-2">
+              <EmojiPicker onSelect={insertEmoji} />
+              <span className="text-xs text-muted-foreground">{content.length}/500</span>
+            </div>
             {content.trim() && (
               <button
                 onClick={handleSubmit}

@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Badge } from '../components/ui/badge';
 import { Loader2, ArrowLeft, BookOpen, ChevronRight, Bookmark, BookmarkCheck, Filter, Search, Eye, Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
 const API_BASE = 'http://localhost:5000/api';
 
@@ -28,6 +30,100 @@ const highlightText = (text, query) => {
       part
     )
   );
+};
+
+// Parse markdown-style article content into clean JSX
+const renderContent = (text) => {
+  if (!text) return null;
+  const paragraphs = text.split('\n\n');
+  let listCounter = 0;
+
+  return paragraphs.map((block, pi) => {
+    const trimmed = block.trim();
+    if (!trimmed) return null;
+
+    // Heading: line starting with ## or ** at start
+    if (trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
+      const heading = trimmed.replace(/^#+\s*/, '');
+      return (
+        <h3 key={pi} className="text-xl font-bold text-gray-800 mt-6 mb-3">
+          {renderInline(heading)}
+        </h3>
+      );
+    }
+
+    // Detect bullet list (lines starting with • or -)
+    const lines = trimmed.split('\n');
+    const isBulletList = lines.every(l => /^\s*[•\-]\s/.test(l));
+    if (isBulletList) {
+      return (
+        <ul key={pi} className="list-disc list-inside space-y-1.5 my-3 text-gray-700">
+          {lines.map((line, li) => (
+            <li key={li}>{renderInline(line.replace(/^\s*[•\-]\s*/, ''))}</li>
+          ))}
+        </ul>
+      );
+    }
+
+    // Detect numbered list (lines starting with 1. 2. etc)
+    const isNumberedList = lines.every(l => /^\s*\d+\.\s/.test(l));
+    if (isNumberedList) {
+      return (
+        <ol key={pi} className="list-decimal list-inside space-y-1.5 my-3 text-gray-700">
+          {lines.map((line, li) => (
+            <li key={li}>{renderInline(line.replace(/^\s*\d+\.\s*/, ''))}</li>
+          ))}
+        </ol>
+      );
+    }
+
+    // Check if block starts with a bold "heading-like" line followed by content
+    if (trimmed.startsWith('**') && trimmed.includes('**\n')) {
+      const [firstLine, ...rest] = trimmed.split('\n');
+      const heading = firstLine.replace(/\*\*/g, '');
+      return (
+        <div key={pi} className="my-4">
+          <h4 className="text-lg font-bold text-gray-800 mb-2">{renderInline(heading)}</h4>
+          {rest.length > 0 && (
+            <div className="text-gray-700 leading-relaxed">
+              {renderContent(rest.join('\n\n'))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Regular paragraph
+    return (
+      <p key={pi} className="text-gray-700 leading-relaxed my-3">
+        {renderInline(trimmed)}
+      </p>
+    );
+  });
+};
+
+// Handle inline formatting: **bold**, newlines within paragraphs
+const renderInline = (text) => {
+  if (!text) return null;
+  // Split on **bold** markers
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={i} className="font-bold text-gray-800">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    // Handle inline newlines as <br />
+    const lines = part.split('\n');
+    return lines.map((line, j) => (
+      <span key={`${i}-${j}`}>
+        {j > 0 && <br />}
+        {line}
+      </span>
+    ));
+  });
 };
 
 const SkeletonCard = () => (
@@ -153,28 +249,10 @@ const Articles = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-      {/* Navbar */}
-      <nav className="border-b border-purple-200/50 backdrop-blur-lg bg-white/70 shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/community')}>
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <BookOpen className="w-8 h-8 text-purple-600" />
-              <Eye className="w-4 h-4 text-green-500 absolute -top-1 -right-1" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                Mindcare Resources
-              </h1>
-              <p className="text-xs text-gray-500">Expert articles for your mental wellness</p>
-            </div>
-          </div>
-        </div>
-      </nav>
-      <div className="text-center mb-8">
+    <div className="min-h-screen bg-[#f8fafc]">
+      <Navbar activePage="resources" />
+      <div className="pt-24">
+      <div className="text-center mb-8 px-4">
         <h2 className="text-3xl font-bold text-gray-800 mb-2">
           You don’t have to go through this alone
         </h2>
@@ -300,7 +378,7 @@ const Articles = () => {
                       {highlightText(article.title, searchQuery)}
                     </CardTitle>
                     <CardDescription className="flex items-center gap-2 mt-2 text-sm text-gray-500">
-                      <span>By {article.author || 'Mindcare Team'}</span>
+                      <span>By {article.author?.anonymousName || article.author?.name || article.author || 'Mindcare Team'}</span>
                       <span>•</span>
                       <span>
                         {displayDate
@@ -311,7 +389,7 @@ const Articles = () => {
                   </CardHeader>
                   <CardContent className="pb-4">
                     <p className="text-gray-600 leading-relaxed line-clamp-3">
-                      {highlightText(article.excerpt || article.content, searchQuery)}
+                      {(article.excerpt || article.content || '').replace(/\*\*/g, '')}
                     </p>
                   </CardContent>
                   <CardFooter className="flex justify-between items-center pt-4 border-t border-gray-100 text-sm text-gray-500">
@@ -349,7 +427,7 @@ const Articles = () => {
                       {highlightText(selectedArticle.title, searchQuery)}
                     </DialogTitle>
                     <DialogDescription className="text-purple-100 text-lg">
-                      By {selectedArticle.author || 'Mindcare Team'} •{' '}
+                      By {selectedArticle.author?.anonymousName || selectedArticle.author?.name || selectedArticle.author || 'Mindcare Team'} •{' '}
                       {selectedArticle.publishedAt || selectedArticle.createdAt
                         ? formatDistanceToNow(
                             new Date(
@@ -391,13 +469,15 @@ const Articles = () => {
                   </Badge>
                 </div>
               </DialogHeader>
-              <div className="p-8 prose prose-lg max-w-none text-gray-700">
-                {highlightText(selectedArticle.content, searchQuery)}
+              <div className="p-8 max-w-none text-gray-700">
+                {renderContent(selectedArticle.content)}
               </div>
             </>
           )}
         </DialogContent>
       </Dialog>
+      </div>
+      <Footer />
     </div>
   );
 };

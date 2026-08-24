@@ -1,14 +1,29 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
 import { api } from '../integrations/api';
 import { Send, Heart } from 'lucide-react';
+import EmojiPicker from './EmojiPicker';
 
 const PrivateEncouragement = ({ postId, postAuthorName, isOwnPost, open, onClose }) => {
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const textareaRef = useRef(null);
+
+  const insertEmoji = (emoji) => {
+    const el = textareaRef.current;
+    if (el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const newVal = message.slice(0, start) + emoji + message.slice(end);
+      setMessage(newVal);
+      setTimeout(() => { el.selectionStart = el.selectionEnd = start + emoji.length; el.focus(); }, 0);
+    } else {
+      setMessage((c) => c + emoji);
+    }
+  };
 
   const handleSend = async () => {
     if (!message.trim()) return;
@@ -52,13 +67,17 @@ const PrivateEncouragement = ({ postId, postAuthorName, isOwnPost, open, onClose
         ) : (
           <div className="space-y-4">
             <Textarea
+              ref={textareaRef}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Write something kind and supportive..."
               className="min-h-[120px]"
               maxLength={500}
             />
-            <p className="text-xs text-gray-400 text-right">{message.length}/500</p>
+            <div className="flex items-center justify-between">
+              <EmojiPicker onSelect={insertEmoji} />
+              <span className="text-xs text-gray-400">{message.length}/500</span>
+            </div>
             <div className="flex gap-3 justify-end">
               <Button variant="outline" onClick={onClose}>Cancel</Button>
               <Button

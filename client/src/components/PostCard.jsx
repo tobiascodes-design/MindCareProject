@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Heart, Trash2, Edit, Save, X } from 'lucide-react';
 import { api } from '../integrations/api';
+import EmojiPicker from './EmojiPicker';
 
 const PostCard = ({ post, onPostUpdated }) => {
   const [isLiked, setIsLiked] = useState(post.likes_by_me || false);
@@ -10,6 +11,20 @@ const PostCard = ({ post, onPostUpdated }) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [content, setContent] = useState(post.content);
+  const textareaRef = useRef(null);
+
+  const insertEmoji = (emoji) => {
+    const el = textareaRef.current;
+    if (el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const newVal = content.slice(0, start) + emoji + content.slice(end);
+      setContent(newVal);
+      setTimeout(() => { el.selectionStart = el.selectionEnd = start + emoji.length; el.focus(); }, 0);
+    } else {
+      setContent((c) => c + emoji);
+    }
+  };
 
   const handleLike = async () => {
     if (isProcessing) return;
@@ -60,11 +75,18 @@ const PostCard = ({ post, onPostUpdated }) => {
     <Card className="shadow-soft hover:shadow-medium transition-all">
       <CardContent className="pt-6">
         {isEditing ? (
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className="w-full p-2 border rounded"
-          />
+          <div className="space-y-1">
+            <textarea
+              ref={textareaRef}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              className="w-full p-2 border rounded"
+            />
+            <div className="flex items-center gap-2">
+              <EmojiPicker onSelect={insertEmoji} />
+              <span className="text-xs text-muted-foreground">{content.length}/1000</span>
+            </div>
+          </div>
         ) : (
           <p className="text-foreground whitespace-pre-wrap">{post.content}</p>
         )}

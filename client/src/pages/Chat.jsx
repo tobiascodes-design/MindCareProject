@@ -5,6 +5,8 @@ import { initSocket, disconnectSocket } from '../integrations/socket';
 import { Loader2, Send, X, Reply } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../components/ui/button';
+import EmojiPicker from '../components/EmojiPicker';
+import Navbar from '../components/Navbar';
 
 const Chat = () => {
   const { chatId } = useParams();
@@ -16,6 +18,20 @@ const Chat = () => {
   const messagesEndRef = useRef(null);
   const socketRef = useRef(null);
   const touchStartX = useRef({});
+  const chatTextareaRef = useRef(null);
+
+  const insertEmoji = (emoji) => {
+    const el = chatTextareaRef.current;
+    if (el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const newVal = input.slice(0, start) + emoji + input.slice(end);
+      setInput(newVal);
+      setTimeout(() => { el.selectionStart = el.selectionEnd = start + emoji.length; el.focus(); }, 0);
+    } else {
+      setInput((c) => c + emoji);
+    }
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -144,8 +160,9 @@ const Chat = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-      <div className="flex-1 overflow-y-auto p-6 space-y-4">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc]">
+      <Navbar />
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 pt-20">
         {loading ? (
           <div className="flex justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
@@ -236,18 +253,22 @@ const Chat = () => {
       )}
 
       {/* Input */}
-      <div className="p-4 bg-white border-t border-gray-200 flex gap-2">
-        <textarea
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          className="flex-1 p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-purple-200 resize-none"
-          rows={1}
-          placeholder={replyTo ? 'Write a reply...' : 'Type a message...'}
-        />
-        <Button onClick={sendMessage} className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
-          <Send className="w-5 h-5" />
-        </Button>
+      <div className="p-4 bg-white border-t border-gray-200">
+        <div className="flex gap-2 items-end">
+          <textarea
+            ref={chatTextareaRef}
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="flex-1 p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-purple-200 resize-none"
+            rows={1}
+            placeholder={replyTo ? 'Write a reply...' : 'Type a message...'}
+          />
+          <EmojiPicker onSelect={insertEmoji} />
+          <Button onClick={sendMessage} className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+            <Send className="w-5 h-5" />
+          </Button>
+        </div>
       </div>
     </div>
   );

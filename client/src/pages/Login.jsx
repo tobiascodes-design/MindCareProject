@@ -36,35 +36,40 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
-      <div className="absolute top-6 left-6">
-        <Button
-          variant="ghost"
+    <div className="min-h-screen bg-[#1a2332] flex items-center justify-center p-4 relative">
+      {/* Background decoration */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl" />
+      </div>
+
+      <div className="absolute top-6 left-6 z-10">
+        <button
           onClick={() => navigate('/')}
-          className="flex items-center gap-2 text-blue-600 hover:text-blue-700"
+          className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Home
-        </Button>
+        </button>
       </div>
 
-      <Card className="w-full max-w-md shadow-xl border-0">
+      <Card className="w-full max-w-md shadow-2xl border-0 relative z-10">
         <CardHeader className="space-y-1 text-center pb-8">
           <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
-              <Heart className="w-6 h-6 text-white" />
+            <div className="w-14 h-14 bg-gradient-to-r from-blue-500 to-teal-400 rounded-xl flex items-center justify-center">
+              <Heart className="w-7 h-7 text-white" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <CardTitle className="text-3xl font-bold text-[#1a2332]">
             Welcome Back
           </CardTitle>
-          <CardDescription className="text-gray-600 text-base">
+          <CardDescription className="text-gray-500 text-base">
             Continue your journey to mental wellness
           </CardDescription>
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-gray-700 font-medium">Email</Label>
               <Input
@@ -73,7 +78,7 @@ const Login = () => {
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
                 required
               />
             </div>
@@ -87,7 +92,7 @@ const Login = () => {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500 pr-10"
+                  className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500 pr-10"
                   required
                 />
                 <button
@@ -100,9 +105,9 @@ const Login = () => {
               </div>
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold text-lg shadow-lg"
+            <Button
+              type="submit"
+              className="w-full h-12 bg-[#1976D2] hover:bg-[#1565C0] text-white font-semibold text-lg shadow-lg"
               disabled={loading}
             >
               {loading ? (
@@ -120,7 +125,7 @@ const Login = () => {
           </form>
 
           <div className="mt-6 text-center">
-            <p className="text-gray-600">
+            <p className="text-gray-500">
               Don't have an account?{' '}
               <button
                 onClick={() => navigate('/register')}

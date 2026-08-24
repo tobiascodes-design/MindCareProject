@@ -2,120 +2,305 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
     --background: 210 40% 98%;
     --foreground: 215 25% 15%;
-
     --card: 0 0% 100%;
     --card-foreground: 215 25% 15%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 15%;
-
-    --primary: 195 85% 48%;
+    --primary: 210 80% 50%;
     --primary-foreground: 0 0% 100%;
-
     --secondary: 280 70% 65%;
     --secondary-foreground: 0 0% 100%;
-
     --muted: 210 40% 95%;
     --muted-foreground: 215 16% 46%;
-
-    --accent: 195 85% 92%;
-    --accent-foreground: 195 85% 35%;
-
+    --accent: 174 60% 40%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-
     --border: 210 30% 88%;
     --input: 210 30% 88%;
-    --ring: 195 85% 48%;
-
+    --ring: 210 80% 50%;
     --radius: 0.75rem;
-    
-    --gradient-primary: linear-gradient(135deg, hsl(195 85% 48%), hsl(195 85% 62%));
-    --gradient-secondary: linear-gradient(135deg, hsl(280 70% 65%), hsl(280 70% 75%));
-    --gradient-hero: linear-gradient(135deg, hsl(195 85% 48%) 0%, hsl(280 70% 65%) 100%);
-    
-    --shadow-soft: 0 2px 8px -2px hsl(195 85% 48% / 0.15);
-    --shadow-medium: 0 4px 16px -4px hsl(195 85% 48% / 0.25);
-    --shadow-glow: 0 0 32px hsl(195 85% 48% / 0.3);
-    
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 215 25% 12%;
-    --foreground: 210 40% 98%;
-
-    --card: 215 25% 15%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 215 25% 15%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 195 85% 55%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 280 70% 60%;
-    --secondary-foreground: 0 0% 100%;
-
-    --muted: 215 25% 20%;
-    --muted-foreground: 215 16% 65%;
-
-    --accent: 195 85% 25%;
-    --accent-foreground: 195 85% 92%;
-
-    --destructive: 0 62% 45%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 215 25% 22%;
-    --input: 215 25% 22%;
-    --ring: 195 85% 55%;
-    
-    --gradient-primary: linear-gradient(135deg, hsl(195 85% 45%), hsl(195 85% 58%));
-    --gradient-secondary: linear-gradient(135deg, hsl(280 70% 55%), hsl(280 70% 68%));
-    --gradient-hero: linear-gradient(135deg, hsl(195 85% 45%) 0%, hsl(280 70% 60%) 100%);
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans; }
 }
 
+/* ==============================
+   MediTrust-style Theme
+   ============================== */
 
+:root {
+  --mt-dark: #1a2332;
+  --mt-dark-lighter: #222d3d;
+  --mt-primary: #1976D2;
+  --mt-primary-hover: #1565C0;
+  --mt-accent: #0d9488;
+  --mt-accent-hover: #0f766e;
+  --mt-light-bg: #f8fafc;
+  --mt-section-padding: 5rem 0;
+}
+
+/* Navbar */
+.mt-navbar {
+  background: var(--mt-dark);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+}
+.mt-navbar .nav-link {
+  color: rgba(255,255,255,0.8);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.3s;
+}
+.mt-navbar .nav-link:hover,
+.mt-navbar .nav-link.active {
+  color: #fff;
+}
+
+/* Hero */
+.mt-hero {
+  background: linear-gradient(135deg, #1a2332 0%, #243447 50%, #1a2332 100%);
+  position: relative;
+  overflow: hidden;
+}
+.mt-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 70% 30%, rgba(25,118,210,0.15) 0%, transparent 50%),
+              radial-gradient(circle at 30% 70%, rgba(13,148,136,0.1) 0%, transparent 50%);
+}
+
+/* Section titles */
+.mt-section-title {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+.mt-section-title h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--mt-dark);
+  margin-bottom: 0.5rem;
+}
+.mt-section-title p {
+  color: #6b7280;
+  font-size: 1.05rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Cards */
+.mt-card {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  border: 1px solid #f1f5f9;
+  overflow: hidden;
+}
+.mt-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Buttons */
+.mt-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: var(--mt-primary);
+  color: white;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  transition: all 0.3s;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.mt-btn-primary:hover {
+  background: var(--mt-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(25,118,210,0.4);
+}
+
+.mt-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: transparent;
+  color: white;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: 2px solid rgba(255,255,255,0.3);
+  transition: all 0.3s;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.mt-btn-outline:hover {
+  border-color: white;
+  background: rgba(255,255,255,0.1);
+}
+
+.mt-btn-primary-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--mt-primary);
+  color: white;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  transition: all 0.3s;
+  border: none;
+  cursor: pointer;
+}
+.mt-btn-primary-solid:hover {
+  background: var(--mt-primary-hover);
+  transform: translateY(-1px);
+}
+
+.mt-btn-outline-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  color: var(--mt-primary);
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: 2px solid var(--mt-primary);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.mt-btn-outline-dark:hover {
+  background: var(--mt-primary);
+  color: white;
+}
+
+/* Feature icon boxes */
+.mt-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Service cards */
+.mt-service-card {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  border: 1px solid #f1f5f9;
+  transition: all 0.3s;
+  height: 100%;
+}
+.mt-service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* CTA section */
+.mt-cta {
+  background: linear-gradient(135deg, #1a2332 0%, #243447 100%);
+  position: relative;
+  overflow: hidden;
+}
+.mt-cta::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(25,118,210,0.12) 0%, transparent 60%);
+}
+
+/* Info badges */
+.mt-info-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.25rem;
+}
+.mt-info-badge i, .mt-info-badge svg {
+  color: var(--mt-primary);
+  font-size: 1.1rem;
+}
+.mt-info-badge span {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.6);
+}
+.mt-info-badge strong {
+  color: white;
+  font-size: 0.9rem;
+}
+
+/* Badge accent (pill) */
+.mt-badge-accent {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  background: rgba(25,118,210,0.15);
+  border: 1px solid rgba(25,118,210,0.3);
+  border-radius: 2rem;
+  color: #93c5fd;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Footer */
+.mt-footer {
+  background: var(--mt-dark);
+  color: rgba(255,255,255,0.7);
+}
+.mt-footer h4 {
+  color: white;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 1.25rem;
+}
+.mt-footer a {
+  color: rgba(255,255,255,0.6);
+  transition: color 0.3s;
+  text-decoration: none;
+}
+.mt-footer a:hover {
+  color: white;
+}
+.mt-footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 1.5rem;
+  margin-top: 2rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: rgba(255,255,255,0.4);
+}
+
+/* Emergency line */
+.mt-emergency {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: white;
+}
+.mt-emergency:hover {
+  background: linear-gradient(135deg, #b91c1c, #991b1b);
+  color: white;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}

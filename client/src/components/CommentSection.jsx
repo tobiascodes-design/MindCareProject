@@ -1,14 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { api } from '../integrations/api';
 import { MessageCircle, Send, Trash2 } from 'lucide-react';
+import EmojiPicker from './EmojiPicker';
 
 const CommentSection = ({ postId, currentUserId }) => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(false);
   const [showComments, setShowComments] = useState(false);
+  const textareaRef = useRef(null);
+
+  const insertEmoji = (emoji) => {
+    const el = textareaRef.current;
+    if (el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const newVal = newComment.slice(0, start) + emoji + newComment.slice(end);
+      setNewComment(newVal);
+      setTimeout(() => { el.selectionStart = el.selectionEnd = start + emoji.length; el.focus(); }, 0);
+    } else {
+      setNewComment((c) => c + emoji);
+    }
+  };
 
   useEffect(() => {
     if (showComments) fetchComments();
@@ -60,20 +75,24 @@ const CommentSection = ({ postId, currentUserId }) => {
         <div className="mt-3 space-y-3">
           <div className="flex gap-2">
             <Textarea
+              ref={textareaRef}
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Write a supportive response..."
-              className="min-h-[60px] text-sm"
+              className="min-h-[60px] text-sm flex-1"
               maxLength={500}
             />
-            <Button
-              size="sm"
-              onClick={handleAddComment}
-              disabled={loading || !newComment.trim()}
-              className="bg-purple-600 hover:bg-purple-700 self-end"
-            >
-              <Send className="w-4 h-4" />
-            </Button>
+            <div className="flex flex-col gap-1 items-center">
+              <EmojiPicker onSelect={insertEmoji} />
+              <Button
+                size="sm"
+                onClick={handleAddComment}
+                disabled={loading || !newComment.trim()}
+                className="bg-purple-600 hover:bg-purple-700"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
 
           <div className="space-y-2 max-h-60 overflow-y-auto">
