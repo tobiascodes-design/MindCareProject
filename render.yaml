@@ -1,0 +1,36 @@
+services:
+  # Backend API (Express + Socket.IO)
+  - type: web
+    name: mindcare-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        value: https://mindcare-ui.onrender.com
+      - key: NODE_ENV
+        value: production
+
+  # Frontend (React CRA static site)
+  - type: web
+    name: mindcare-ui
+    runtime: static
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://mindcare-api.onrender.com/api
+      - key: REACT_APP_SOCKET_URL
+        value: https://mindcare-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
